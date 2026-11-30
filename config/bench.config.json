@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "hub": {
+    "port": 4310,
+    "host": "tailscale"
+  },
+  "preview": {
+    "portStart": 4400,
+    "portEnd": 4499,
+    "maxRuntimeSeconds": 900
+  },
+  "publish": {
+    "maxFiles": 2000,
+    "maxBytes": 26214400,
+    "maxFileBytes": 5242880
+  },
+  "sandbox": {
+    "memoryMb": 1024,
+    "cpuPercent": 150,
+    "tasksMax": 512,
+    "timeoutSeconds": 600,
+    "tmpfsMb": 512,
+    "proofMaxAgeDays": 30
+  }
+}

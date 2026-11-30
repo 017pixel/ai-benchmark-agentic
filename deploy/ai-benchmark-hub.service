@@ -1,0 +1,31 @@
+[Unit]
+Description=AI Benchmark Agentic Hub (Tailnet)
+Documentation=file:///projects/ai-benchmark-agentic/docs/HUB.md
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+WorkingDirectory=/projects/ai-benchmark-agentic
+ExecStart=/projects/ai-benchmark-agentic/scripts/hub-service.sh
+Restart=on-failure
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/projects/ai-benchmark-agentic/.data
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=2G
+TasksMax=256
+
+[Install]
+WantedBy=default.target
