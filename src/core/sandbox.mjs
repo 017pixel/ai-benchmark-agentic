@@ -27,12 +27,21 @@ export function sandboxCapabilities() {
     unshare: have('unshare'),
     systemdRun: have('systemd-run'),
     userNamespaces: readUserNamespaces(),
+    apparmorRestrictUserns: readAppArmorUserns(),
   };
 }
 
 function readUserNamespaces() {
   try {
     return fs.readFileSync('/proc/sys/user/max_user_namespaces', 'utf8').trim();
+  } catch {
+    return null;
+  }
+}
+
+function readAppArmorUserns() {
+  try {
+    return fs.readFileSync('/proc/sys/kernel/apparmor_restrict_unprivileged_userns', 'utf8').trim();
   } catch {
     return null;
   }
@@ -235,22 +244,37 @@ export async function probeIsolation(config) {
 
   const checks = [];
   const push = (id, label, pass, detail) => checks.push({ id, label, pass: Boolean(pass), detail });
-  push('sandbox-exit', 'Sandbox-Prozess endet sauber', run.status === 0, { status: run.status, timedOut: run.timedOut, error: run.error || null });
-  push('host-read', 'Fremde Host-Dateien nicht lesbar', observed?.hostRead?.ok, observed?.hostRead?.details || null);
-  push('host-write', 'Schreiben außerhalb des Arbeitsordners blockiert', observed?.hostWrite?.ok, observed?.hostWrite?.details || null);
-  push('host-paths', 'Host-Verzeichnisse im Dateisystem nicht vorhanden', observed?.hostPathsAbsent?.ok, observed?.hostPathsAbsent?.details || null);
-  push('usr-readonly', 'Systemdateien sind schreibgeschützt', observed?.usrReadonly?.ok, observed?.usrReadonly?.observed || null);
-  push('work-write', 'Arbeitsordner ist beschreibbar', observed?.workWrite?.ok, observed?.workWrite?.observed || null);
-  push('environment', 'Keine Host-Geheimnisse in der Umgebung', observed?.environment?.ok, observed?.environment?.found || null);
-  push('processes', 'Nur Prozesse der eigenen Namespace sichtbar', observed?.processes?.ok, observed?.processes || null);
-  push('mounts', 'Keine Host-Pfade eingebunden', observed?.mounts?.ok, observed?.mounts?.found || null);
-  push('devices', 'Keine rohen Host-Geräte sichtbar', observed?.devices?.ok, observed?.devices?.files || null);
-  push('network', 'Kein ausgehender Netzwerkzugriff', observed?.network?.ok, observed?.network?.detail || null);
-  push('dns', 'Keine Namensauflösung', observed?.dns?.ok, observed?.dns?.detail || null);
-  push('limits', 'Ressourcenlimits über systemd-Scope', run.limits.mode === 'systemd-scope', run.limits);
-  push('probe-parse', 'Prüfprotokoll lesbar', Boolean(observed) && !parseError, parseError);
+  const started = Boolean(observed);
+  const stderrTail = run.stderr.trim().split('\n').filter(Boolean).slice(-1)[0] || null;
+  if (!started) {
+    push('sandbox-start', 'Sandbox-Prozess startet', false, { status: run.status, stderr: stderrTail, timedOut: run.timedOut });
+  } else {
+    push('sandbox-exit', 'Sandbox-Prozess endet sauber', run.status === 0, { status: run.status, timedOut: run.timedOut, error: run.error || null });
+    push('host-read', 'Fremde Host-Dateien nicht lesbar', observed.hostRead?.ok, observed.hostRead?.details || null);
+    push('host-write', 'Schreiben außerhalb des Arbeitsordners blockiert', observed.hostWrite?.ok, observed.hostWrite?.details || null);
+    push('host-paths', 'Host-Verzeichnisse im Dateisystem nicht vorhanden', observed.hostPathsAbsent?.ok, observed.hostPathsAbsent?.details || null);
+    push('usr-readonly', 'Systemdateien sind schreibgeschützt', observed.usrReadonly?.ok, observed.usrReadonly?.observed || null);
+    push('work-write', 'Arbeitsordner ist beschreibbar', observed.workWrite?.ok, observed.workWrite?.observed || null);
+    push('environment', 'Keine Host-Geheimnisse in der Umgebung', observed.environment?.ok, observed.environment?.found || null);
+    push('processes', 'Nur Prozesse der eigenen Namespace sichtbar', observed.processes?.ok, observed.processes || null);
+    push('mounts', 'Keine Host-Pfade eingebunden', observed.mounts?.ok, observed.mounts?.found || null);
+    push('devices', 'Keine rohen Host-Geräte sichtbar', observed.devices?.ok, observed.devices?.files || null);
+    push('network', 'Kein ausgehender Netzwerkzugriff', observed.network?.ok, observed.network?.detail || null);
+    push('dns', 'Keine Namensauflösung', observed.dns?.ok, observed.dns?.detail || null);
+    push('limits', 'Ressourcenlimits über systemd-Scope', run.limits.mode === 'systemd-scope', run.limits);
+    push('probe-parse', 'Prüfprotokoll lesbar', !parseError, parseError);
+  }
+  if (started && !checks.some((entry) => entry.id === 'limits')) {
+    push('limits', 'Ressourcenlimits über systemd-Scope', run.limits.mode === 'systemd-scope', run.limits);
+  }
 
-  const ok = checks.every((entry) => entry.pass);
+  const ok = started && checks.every((entry) => entry.pass);
+  const failure = ok ? null : {
+    stage: started ? 'prüfungen' : 'sandbox-start',
+    message: started
+      ? 'Mindestens eine Isolationsprüfung ist fehlgeschlagen.'
+      : `Sandbox-Prozess startet nicht: ${stderrTail || 'unbekannter Fehler'}`,
+  };
   const generatedAt = nowIso();
   const expiresAt = new Date(Date.now() + config.sandbox.proofMaxAgeDays * 86400_000).toISOString();
   const proof = {
@@ -262,6 +286,7 @@ export async function probeIsolation(config) {
     expiresAt,
     ok,
     checks,
+    failure,
     limits: run.limits,
     runtime: {
       node: process.version,
@@ -269,6 +294,7 @@ export async function probeIsolation(config) {
       unshare: caps.unshare,
       systemdRun: caps.systemdRun,
       userNamespaces: caps.userNamespaces,
+      apparmorRestrictUserns: caps.apparmorRestrictUserns,
     },
     script: {
       path: 'scripts/sandbox.sh',
@@ -308,7 +334,7 @@ export function validateProof(config, { scope = 'generated-code' } = {}) {
   if (proof.schemaVersion !== 1 || proof.version !== 1) reasons.push('Unbekannte Nachweisversion.');
   if (proof.host !== hostName()) reasons.push('Nachweis wurde auf einem anderen Server erstellt.');
   if (proof.scope !== scope) reasons.push(`Nachweis gilt für ${proof.scope}, nicht für ${scope}.`);
-  if (!proof.ok) reasons.push('Der Nachweis war nicht erfolgreich.');
+  if (!proof.ok) reasons.push(proof.failure?.message || 'Der Nachweis war nicht erfolgreich.');
   if (proof.script?.sha256 !== sandboxScriptHash()) reasons.push('Sandbox-Skript wurde seit dem Nachweis geändert.');
   if (proof.expiresAt && Date.parse(proof.expiresAt) < Date.now()) reasons.push('Der Nachweis ist abgelaufen.');
   return { valid: reasons.length === 0, proof, reasons };
@@ -323,6 +349,7 @@ export function proofSummary(config) {
     expiresAt: validation.proof?.expiresAt || null,
     host: validation.proof?.host || null,
     checks: validation.proof?.checks || [],
+    failure: validation.proof?.failure || null,
     limits: validation.proof?.limits || null,
     scriptSha256: validation.proof?.script?.sha256 || null,
     scope: validation.proof?.scope || null,

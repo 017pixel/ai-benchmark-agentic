@@ -333,6 +333,7 @@ async function isolationCommand(config, action) {
     for (const check of proof.checks) {
       out(`${check.pass ? '✓' : '×'} ${check.label}`);
     }
+    if (proof.failure) out(`\n${proof.failure.message}`);
     out('');
     out(`Ergebnis: ${proof.ok ? 'bestanden' : 'nicht bestanden'} · ${proof.generatedAt} · gültig bis ${proof.expiresAt}`);
     out(`Nachweis: ${path.join(config.dataDir, 'proofs', `${proof.host.replaceAll(/[^a-zA-Z0-9.-]/g, '_')}.json`)}`);

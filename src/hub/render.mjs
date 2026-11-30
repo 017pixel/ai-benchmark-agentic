@@ -341,6 +341,8 @@ export function renderIsolation({ proof, capabilities, t3, token, version }) {
       <div class="check-list">${checks.map((check) => `<div class="check ${check.pass ? 'is-pass' : 'is-fail'}"><span class="check-mark" aria-hidden="true">${check.pass ? '✓' : '×'}</span><span>${escapeHtml(check.label)}</span><span class="check-detail">${escapeHtml(typeof check.detail === 'string' ? check.detail : JSON.stringify(check.detail ?? ''))}</span></div>`).join('')}</div>
     ` : `
       <p class="muted">Kein gültiger Nachweis auf diesem Server. Die Vorschau bleibt gesperrt.</p>
+      ${proof?.failure?.message ? `<p class="prose">${escapeHtml(proof.failure.message)}</p>` : ''}
+      ${capabilities.apparmorRestrictUserns === '1' ? '<p class="prose">AppArmor blockiert auf diesem Server unprivilegierte User-Namespaces. Die Einstellung wurde nicht verändert. Details stehen in <code>docs/ISOLATION.md</code>.</p>' : ''}
       <pre class="code"><code>bench isolation probe</code></pre>
       ${proof?.reasons?.length ? `<ul class="plain-list is-warning">${proof.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join('')}</ul>` : ''}
     `}
