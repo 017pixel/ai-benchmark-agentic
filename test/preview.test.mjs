@@ -4,27 +4,10 @@ import path from 'node:path';
 import test from 'node:test';
 import { importResult, prepareRuns, readRun } from '../src/core/runs.mjs';
 import { startPreview, stopPreview, previewStatus, staticRootFor } from '../src/core/preview.mjs';
-import { proofFile, sandboxScriptHash, validateProof } from '../src/core/sandbox.mjs';
-import { hostName, nowIso, writeJsonAtomic } from '../src/core/util.mjs';
 import { testConfig, cleanup, writeStaticResult } from './helpers.mjs';
 
 const { root, config } = testConfig();
 test.after(() => cleanup(root));
-
-function writeProof(ok = true) {
-  writeJsonAtomic(proofFile(config), {
-    schemaVersion: 1,
-    scope: 'generated-code',
-    version: 1,
-    host: hostName(),
-    generatedAt: nowIso(),
-    expiresAt: new Date(Date.now() + 86400_000).toISOString(),
-    ok,
-    checks: [],
-    limits: { mode: 'systemd-scope', memoryMb: 1024, cpuPercent: 150, tasksMax: 512 },
-    script: { sha256: sandboxScriptHash() },
-  });
-}
 
 function makeRun() {
   const run = prepareRuns(config, {
@@ -38,14 +21,7 @@ function makeRun() {
   return readRun(config, run.id);
 }
 
-test('Vorschau ohne gültigen Nachweis wird abgelehnt', async () => {
-  fs.rmSync(proofFile(config), { force: true });
-  const run = makeRun();
-  await assert.rejects(() => startPreview(config, run.id, { host: '127.0.0.1' }), /Vorschau gesperrt/);
-});
-
 test('Vorschau startet, liefert Header, blockiert Pfade und stoppt', async () => {
-  writeProof();
   const run = makeRun();
   const state = await startPreview(config, run.id, { host: '127.0.0.1' });
   assert.equal(state.state, 'running');
@@ -68,14 +44,4 @@ test('Statischer Wurzelordner bevorzugt dist', () => {
   fs.mkdirSync(path.join(config.dataDir, 'runs', run.id, 'result', 'dist'), { recursive: true });
   fs.writeFileSync(path.join(config.dataDir, 'runs', run.id, 'result', 'dist', 'index.html'), '<h1>dist</h1>');
   assert.match(staticRootFor(config, run), /dist$/);
-});
-
-test('Ungültiger Nachweis nach Skriptänderung', () => {
-  writeProof();
-  const proof = JSON.parse(fs.readFileSync(proofFile(config), 'utf8'));
-  proof.script.sha256 = '0'.repeat(64);
-  writeJsonAtomic(proofFile(config), proof);
-  const result = validateProof(config);
-  assert.equal(result.valid, false);
-  assert.match(result.reasons.join(' '), /Skript/);
 });

@@ -1,8 +1,8 @@
 {
   "name": "ai-benchmark-agentic",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
-  "description": "Chatgesteuerter Coordinator, abgeschottete Laufverwaltung und Tailscale-Hub für Coding-Benchmarks.",
+  "description": "Chatgesteuerter Coordinator, Laufverwaltung mit strikten Arbeitsregeln und Tailscale-Hub für Coding-Benchmarks.",
   "type": "module",
   "bin": {
     "bench": "./bin/bench.mjs"

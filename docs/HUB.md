@@ -38,10 +38,9 @@ curl -fsS "http://$(tailscale ip -4 | head -1):4310/healthz"
 ## Oberfläche
 
 - Ergebnisraster mit Karten, echten Zählern und Filtern nach Aufgabe, Modell und Status.
-- Jede Karte zeigt Aufgabe, Auszug, Modell, Reasoning, Datum, Status und Note als Score-Kante.
-- Laufdetail als zweispaltiger Inspektor mit Aufgabe, Ergebnis, Befunden, Bewertungen, Modell- und Umgebungsdaten.
+- Jede Karte zeigt Aufgabe, Auszug, Modell, Reasoning, Datum, Status und Note als Score-Kante. Ein Regelverstoß wird zusätzlich markiert.
+- Laufdetail als zweispaltiger Inspektor mit Aufgabe, Ergebnis, Befunden, Bewertungen, Modell-, Umgebungs- und Regeldaten.
 - Filter liegen auf kleinen Bildschirmen in einem einklappbaren Bereich, damit das Raster zuerst sichtbar ist.
-- Isolation-Seite mit Sandbox-Nachweis, T3-Grenze und Prüfungen.
 - Keine Bearbeitung von Konfiguration oder Bewertung im Hub. Das bleibt im T3-Chat.
 - Keine sichtbaren Scrollbars. Mausrad, Trackpad, Finger und Tastatur funktionieren.
 - Dark Mode, reduzierte Bewegung wird beachtet.
@@ -54,15 +53,12 @@ Der Button `Ergebnis öffnen` startet einen eigenen statischen Server auf einem 
 
 Voraussetzungen:
 
-- gültiger Sandbox-Nachweis auf diesem Server
 - `result/dist/index.html` oder `result/index.html`
 - Lauf mit importiertem Ergebnis
 
-Auf dem 3070 fehlt der Nachweis, weil AppArmor unprivilegierte User-Namespaces blockiert. Dort bleibt der Button gesperrt. Das ist kein Fehler des Laufs.
-
 Ablauf:
 
-1. Der Hub prüft den Nachweis und das Ergebnis.
+1. Der Hub prüft das Ergebnis.
 2. Er sucht einen freien Port und startet `src/preview/server.mjs` als eigenen Prozess.
 3. Er wartet auf `/__bench_health`.
 4. Erst dann erscheint die URL. Bei einem Fehlschlag steht die Logdatei in `.data/previews/<id>.log`.
@@ -103,7 +99,7 @@ Der Installer startet den Dienst neu. Ein Neustart von T3 Code, Wrapt oder ander
 |---|---|
 | `EADDRINUSE` | `ss -ltnp | grep 4310`; keinen fremden Prozess beenden |
 | Hub nur auf 127.0.0.1 | Tailscale-IP vorhanden? `tailscale ip -4` |
-| Keine Vorschau | `bench isolation status`, `bench show <id>` |
+| Keine Vorschau | `bench show <id>`; fehlt `index.html`? |
 | Vorschau startet nicht | `.data/previews/<id>.log` lesen |
 | 403 im Hub | Seite neu laden, CSRF-Token ist an den Prozess gebunden |
 | 404 nach Git-Pull | Lauf ist nicht veröffentlicht oder `results/` nicht gepullt |

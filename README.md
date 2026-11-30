@@ -1,6 +1,8 @@
 # AI Benchmark Agentic
 
-Chatgesteuerte Benchmark-Umgebung für Coding-Modelle. Ein Coordinator bereitet Läufe im T3-Code-Chat vor, ein schlanker Hub zeigt Ergebnisse und Bewertungen im Tailscale-Netz. Die Plattform ist als erste vollständige Version umgesetzt. Benchmark-Läufe selbst sind gesperrt, weil die T3-Delegation keine nachweisbare Betriebssystem-Isolation für den Modellprozess bietet.
+Chatgesteuerte Benchmark-Umgebung für Coding-Modelle. Ein Coordinator bereitet Läufe im T3-Code-Chat vor, startet das getestete Modell mit einer strikten Arbeitsanweisung und prüft danach, ob es sich daran gehalten hat. Ein schlanker Hub zeigt Ergebnisse und Bewertungen im Tailscale-Netz.
+
+Die Arbeitsregeln sind eine klare Anweisung an das Modell, keine technische Isolation. Es gibt keine Sandbox und keinen Nachweis, der eine Betriebssystem-Grenze behauptet. Diese Grenze wird offen dokumentiert.
 
 ## Stand
 
@@ -8,21 +10,21 @@ Chatgesteuerte Benchmark-Umgebung für Coding-Modelle. Ein Coordinator bereitet 
 |---|---|
 | Aufgaben und Snapshots | vorhanden, Prompts unverändert |
 | Laufverwaltung | vorhanden, getrennte Arbeitsordner und IDs |
+| Arbeitsregeln | strikte Anweisung im Prompt und als Datei im Laufordner |
+| Regelprüfung | Coordinator prüft nach dem Lauf und hält das Urteil fest |
 | Bewertung und Feedback | vorhanden, getrennt und mit Verlauf |
-| Sandbox für erzeugten Code | 3060 nachgewiesen; auf 3070 durch AppArmor blockiert |
 | Hub im Tailnet | vorhanden, Port 4310 |
 | Statische Ergebnisvorschau | vorhanden, eigene Origin mit CSP |
-| Benchmark-Ausführung | gesperrt, Modell-Isolation nicht nachgewiesen |
-| Automatischer Modellstart | bewusst nicht implementiert |
+| Benchmark-Ausführung | im T3-Chat, ohne automatischen Start |
+| Technische Isolation | nicht vorhanden, absichtlich |
 
-Der Hub startet keine Benchmarks per Knopfdruck. Konfiguration und Bewertung bleiben im T3-Chat.
+Der Hub startet keine Benchmarks per Knopfdruck. Konfiguration, Ausführung und Bewertung bleiben im T3-Chat.
 
 ## Schnellstart
 
 ```bash
 node bin/bench.mjs doctor
 node bin/bench.mjs tasks
-node bin/bench.mjs isolation probe
 node bin/bench.mjs hub
 ```
 
@@ -33,7 +35,7 @@ Ohne Tailscale bindet der Hub an `127.0.0.1`. Im Flottenbetrieb erkennt er die T
 ## Befehle
 
 ```text
-bench doctor                  Umgebung, Nachweis und Sperren prüfen
+bench doctor                  Umgebung und Konfiguration prüfen
 bench tasks                   Aufgaben in prompts/ auflisten
 bench prepare                 Lauf vorbereiten, ohne zu starten
 bench list                    Läufe auflisten
@@ -42,30 +44,29 @@ bench import <id> --from DIR  Ergebnis übernehmen
 bench evaluate <id>           Coordinator-Note setzen
 bench feedback <id>           Persönliche Note setzen
 bench findings <id>           Befunde und Regelverstöße festhalten
+bench rules <id>              Regelprüfung festhalten
 bench status <id> <status>    Laufstatus setzen
 bench publish <id> | --all    Ergebnis prüfen und veröffentlichen
 bench preview start|stop|status|list
 bench hub [status|url]        Hub starten oder prüfen
-bench isolation probe|status  Sandbox prüfen
 ```
 
 ## Daten
 
-- `.data/` ist lokal und nicht im Repository. Dort liegen Lauf-Workspaces, Vorschau-Logs und der Isolationsnachweis.
+- `.data/` ist lokal und nicht im Repository. Dort liegen Lauf-Workspaces und Vorschau-Logs.
 - `results/` ist veröffentlicht. `bench publish` kopiert nur geprüfte Dateien und schreibt ein Manifest mit Hashes.
 - `prompts/` bleibt die Quelle der Aufgaben. Jeder Lauf speichert einen bytegleichen Snapshot mit SHA-256.
-- `config/bench.config.json` enthält Ports, Limits und Prüfregeln.
+- `config/bench.config.json` enthält Ports und Grenzen.
 
 ## Grenzen
 
-Die Sandbox schützt ausgeführten Code vor Host-Dateien, Netzwerk und fremden Prozessen. Sie schützt nicht den T3-Modellprozess: `delegate_task` kennt nur `shared` und `worktree` als Checkout-Modi, keine Betriebssystem-Grenze. Deshalb werden keine Benchmark-Läufe gestartet. Details und Prüfprotokoll stehen in [docs/ISOLATION.md](docs/ISOLATION.md).
+Die Arbeitsregeln stehen im Prompt und in `workspace/REGELN.md`. Sie verbieten fremde Ordner, Secrets und andere Läufe. Ein Modell kann sie trotzdem ignorieren; niemand verhindert das technisch. Der Coordinator prüft nach dem Lauf die Spuren und hält `eingehalten`, `verletzt` oder `unklar` fest. Das ist eine ehrliche Bewertung, kein Schutzversprechen.
 
-Die Ergebnisvorschau dient nur statischen Builds mit `index.html`. Dynamische Dev-Server und `npm install` sind in dieser Version nicht freigeschaltet. Veröffentlichte Läufe enthalten keine Build-Ordner, Abhängigkeiten oder Secrets.
+Die Ergebnisvorschau dient nur statischen Builds mit `index.html`. Dynamische Dev-Server und `npm install` sind nicht freigeschaltet. Veröffentlichte Läufe enthalten keine Build-Ordner, Abhängigkeiten oder Secrets.
 
 ## Dokumentation
 
 - [Architektur](docs/ARCHITECTURE.md)
-- [Isolation und Prüfverfahren](docs/ISOLATION.md)
 - [Datenmodell und Veröffentlichung](docs/DATA.md)
 - [Hub und Tailscale](docs/HUB.md)
 - [Betrieb und Wiederherstellung](docs/OPERATIONS.md)
@@ -75,8 +76,7 @@ Die Ergebnisvorschau dient nur statischen Builds mit `index.html`. Dynamische De
 ## Voraussetzungen
 
 - Node.js 22 oder neuer
-- Linux mit unprivilegierten User-Namespaces für die Sandbox
-- systemd-User-Scopes für Ressourcenlimits
+- systemd-User-Dienste für den Hub
 - Tailscale für den Flottenzugriff
 
 Keine npm-Abhängigkeiten. Tests laufen mit `npm test`.

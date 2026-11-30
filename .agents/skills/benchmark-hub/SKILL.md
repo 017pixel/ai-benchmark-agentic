@@ -45,7 +45,7 @@ Der Installer ist idempotent. Er startet den Dienst beim ersten Mal und startet 
 1. Eigenen Testserver auf einem freien Port starten, nicht den Nutzer-Hub:
    `BENCH_HUB_HOST=127.0.0.1 BENCH_HUB_PORT=4399 node bin/bench.mjs hub`
 2. Im T3-Browser `http://127.0.0.1:4399/` öffnen.
-3. Übersicht, Filter, Detailseite und Isolation-Seite prüfen.
+3. Übersicht, Filter, Detailseite und Regelanzeige prüfen.
 4. Mobile Breite prüfen.
 5. Konsole auf Fehler prüfen.
 6. Screenshot für den Bericht.
@@ -56,7 +56,7 @@ Für die Sichtprüfung reicht ein temporärer Demo-Lauf in einem separaten Daten
 ## Vorschau
 
 - Button `Ergebnis öffnen` startet einen statischen Server auf einer eigenen Origin.
-- Voraussetzung: gültiger Sandbox-Nachweis und `index.html`.
+- Voraussetzung: `index.html` und ein importiertes Ergebnis.
 - Zustand, Port und Fehler stehen in der Oberfläche und in `.data/previews/<id>.log`.
 - `Stoppen` beendet die Prozessgruppe.
 - Ein Hub-Neustart beendet die Vorschau nicht. Nach einem Serverneustart den Zustand prüfen.
@@ -68,7 +68,6 @@ Für die Sichtprüfung reicht ein temporärer Demo-Lauf in einem separaten Daten
 |---|---|
 | Port belegt | Prozess identifizieren; nicht blind beenden; fremden Dienst melden |
 | Hub auf 127.0.0.1 | `tailscale ip -4` prüfen; Dienst neu starten |
-| Vorschau gesperrt | `bench isolation status`; Probe auf diesem Server ausführen |
 | Vorschau startet nicht | Log lesen; fehlendes `index.html` oder Portkonflikt |
 | 403 | Seite neu laden; CSRF-Token ist an den Prozess gebunden |
 | Keine Läufe | `bench list`; veröffentlichte Läufe brauchen `results/` aus Git |
@@ -78,4 +77,3 @@ Für die Sichtprüfung reicht ein temporärer Demo-Lauf in einem separaten Daten
 - Kein automatischer Deploy. Aktualisierung über Git und Installer.
 - Kein Datenbank-Backend. JSON-Dateien und Git.
 - Kein öffentlicher Zugang. Kein Vercel.
-- Der Isolationsnachweis ist hostgebunden und wird nicht über Git verteilt.

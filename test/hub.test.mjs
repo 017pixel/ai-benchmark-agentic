@@ -36,17 +36,16 @@ test('Hub liefert Übersicht, Detail und Health', async () => {
   assert.equal(health.runs, 1);
   const overview = await fetch(`${base}/`).then((response) => response.text());
   assert.match(overview, /Benchmark/);
-  assert.match(overview, /Ausführung gesperrt/);
   assert.match(overview, /result-card/);
   assert.match(overview, /card-excerpt/);
   assert.match(overview, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(overview, /<img src=x/);
   const detail = await fetch(`${base}/runs/${run.id}`).then((response) => response.text());
   assert.match(detail, /Pixelporträts|Titel/);
-  assert.match(detail, /Nicht gestartet/);
-  const isolation = await fetch(`${base}/isolation`).then((response) => response.text());
-  assert.match(isolation, /T3-Delegation/);
-  assert.match(isolation, /nicht isoliert/);
+  assert.match(detail, /Regeln/);
+  assert.match(detail, /ungeprüft/);
+  const isolation = await fetch(`${base}/isolation`);
+  assert.equal(isolation.status, 404);
 });
 
 test('CSRF-Schutz blockiert Vorschau-Aufrufe ohne Token', async () => {

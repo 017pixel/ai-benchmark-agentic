@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { hostName, nowIso, randomHex, readJson, runGit, sha256, slugify, withDirLock, writeJsonAtomic } from './util.mjs';
 import { taskSnapshot } from './tasks.mjs';
+import { RULES_MODE, rulesText, runnerPrompt as buildRunnerPrompt } from './rules.mjs';
 
-export const RUN_SCHEMA_VERSION = 1;
+export const RUN_SCHEMA_VERSION = 2;
 
 const RUN_ID_PATTERN = /^[a-z0-9][a-z0-9-]{5,80}$/;
 const STATUSES = new Set(['prepared', 'running', 'completed', 'failed', 'cancelled']);
@@ -83,6 +84,7 @@ function createRun(config, options) {
   const workspace = path.join(dir, 'workspace');
   fs.mkdirSync(workspace, { recursive: true, mode: 0o700 });
   fs.copyFileSync(snapshotPath, path.join(workspace, 'AUFGABE.md'));
+  fs.writeFileSync(path.join(workspace, 'REGELN.md'), `${rulesText(workspace)}\n`, { mode: 0o600 });
 
   const commit = runGit(['rev-parse', 'HEAD'], { cwd: config.root });
   const run = {
@@ -122,16 +124,23 @@ function createRun(config, options) {
       platform: `${process.platform}/${process.arch}`,
       repoCommit: commit,
     },
-    isolation: {
-      benchmark: {
-        status: 'unproven',
-        reason: 'T3-Delegation bietet nur gemeinsame Checkouts oder Worktrees, keine Betriebssystem-Isolation des Modellprozesses.',
-      },
-      execution: {
-        status: 'not-run',
-        note: 'Kein Lauf gestartet. Erst nach nachgewiesener Modell-Isolation.',
-      },
+    rules: {
+      mode: RULES_MODE,
+      workspace,
+      text: rulesText(workspace),
+      recordedAt: nowIso(),
     },
+    ruleCheck: {
+      status: 'unchecked',
+      evidence: '',
+      checkedAt: null,
+      history: [],
+    },
+    runnerPrompt: buildRunnerPrompt({
+      title: task.title,
+      taskText: task.text,
+      workspace,
+    }),
     execution: {
       startedAt: null,
       endedAt: null,
@@ -190,6 +199,8 @@ export function readRun(config, id) {
   if (run.schemaVersion !== RUN_SCHEMA_VERSION) {
     throw new Error(`Unbekannte Lauf-Schemaversion: ${run.schemaVersion}`);
   }
+  run.ruleCheck ||= { status: 'unchecked', evidence: '', checkedAt: null, history: [] };
+  run.rules ||= { mode: RULES_MODE, workspace: null, text: '', recordedAt: null };
   return run;
 }
 
@@ -241,6 +252,26 @@ export function evaluateRun(config, id, { kind, score, text }) {
       at: nowIso(),
       source: kind === 'coordinator' ? 'coordinator' : 'persoenlich',
     });
+    return run;
+  });
+}
+
+export function setRuleCheck(config, id, { verdict, evidence }) {
+  if (!['passed', 'violated', 'unclear'].includes(verdict)) {
+    throw new Error('Urteil muss passed, violated oder unclear sein.');
+  }
+  const text = String(evidence || '').trim();
+  if (verdict !== 'passed' && text.length < 5) {
+    throw new Error('Für violated oder unclear braucht die Regelprüfung eine Begründung.');
+  }
+  return updateRun(config, id, (run) => {
+    const previous = run.ruleCheck || { status: 'unchecked', evidence: '', checkedAt: null, history: [] };
+    run.ruleCheck = {
+      status: verdict,
+      evidence: text,
+      checkedAt: nowIso(),
+      history: [...(previous.history || []), { status: verdict, evidence: text, at: nowIso() }],
+    };
     return run;
   });
 }
@@ -364,7 +395,8 @@ export function summaryOf(run) {
     },
     published: Boolean(run.publication?.published),
     local: Boolean(run._local),
-    isolation: run.isolation?.benchmark?.status ?? 'unproven',
+    rules: run.rules?.mode || 'instruction-only',
+    ruleCheck: run.ruleCheck?.status || 'unchecked',
   };
 }
 

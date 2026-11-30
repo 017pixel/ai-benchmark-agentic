@@ -2,6 +2,23 @@
 
 Alle relevanten Änderungen werden als Stichpunkte dokumentiert. Keine Code-Anzeigen!
 
+## [0.3.0] - 2026-11-30
+
+### Erstellt
+- Strikte Arbeitsregeln für Subagenten: nur eigene Aufgabe und eigener Laufordner
+- Regelprüfung durch den Coordinator mit Urteil `eingehalten`, `verletzt` oder `unklar`
+- Anzeige der Regelprüfung auf Ergebnis-Karten und im Laufdetail
+
+### Verändert
+- Lauf-Prompt enthält Regeln und Aufgabe als vollständige Startanweisung
+- Hub zeigt keine Isolationsseite und keine Sperrhinweise mehr
+- Vorschau hängt nur noch vom statischen Ergebnis ab, nicht von einem Nachweis
+- Doku, Skills und Tests auf den neuen Ablauf umgestellt
+
+### Gelöscht
+- Sandbox für erzeugten Code samt Nachweisdateien und Prüfskript
+- Isolationsseite, Isolationsbefehle und Sperrlogik für Benchmark-Läufe
+
 ## [0.2.1] - 2026-11-30
 
 ### Erstellt

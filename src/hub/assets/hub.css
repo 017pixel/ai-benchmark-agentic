@@ -311,6 +311,13 @@ select:hover { border-color: var(--line-strong); }
 .card-status.is-cancelled { color: var(--faint); }
 .status-line { display: inline-flex; align-items: center; gap: 6px; }
 .status-mark { width: 5px; height: 5px; background: currentColor; }
+.card-rule {
+  font-family: var(--sans);
+  font-size: 10px;
+  color: var(--bad);
+  padding-bottom: 1px;
+}
+.card-rule.is-unclear { color: var(--warn); }
 .card-index { color: var(--faint); font-family: var(--mono); font-size: 10.5px; }
 
 .card-title {
@@ -380,7 +387,7 @@ select:hover { border-color: var(--line-strong); }
 }
 .card-score small { margin-left: 2px; color: var(--faint); font-size: 9.5px; letter-spacing: 0; }
 .card-score.is-open { color: var(--faint); font-size: 10.5px; letter-spacing: 0; }
-.card-score.is-locked { color: var(--warn); font-size: 10.5px; letter-spacing: 0; }
+.card-score.is-open { color: var(--faint); font-size: 10.5px; letter-spacing: 0; }
 
 .card-meter {
   position: absolute;
@@ -414,7 +421,7 @@ select:hover { border-color: var(--line-strong); }
 .chip.is-failed { color: var(--bad); border-color: var(--bad-line); }
 .chip.is-running { color: var(--accent); border-color: var(--accent-line); }
 .chip.is-cancelled { color: var(--faint); }
-.chip.is-locked { color: var(--warn); border-style: dashed; }
+.chip.is-prepared { color: var(--faint); border-style: dashed; }
 .chip.is-local { color: var(--muted); }
 
 .empty {
@@ -640,47 +647,6 @@ details summary span:first-of-type { font-size: 13px; font-weight: 600; }
 .meta-grid dt { color: var(--faint); font-size: 10px; }
 .meta-grid dd { margin: 2px 0 0; font-size: 12.5px; overflow-wrap: anywhere; }
 
-/* Isolation */
-
-.isolation-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
-  gap: 16px;
-  margin-top: 16px;
-  align-items: start;
-}
-.isolation-grid > .panel { margin: 0; }
-.isolation-side { display: grid; gap: 12px; }
-.isolation-side .panel { margin: 0; }
-.isolation-side .meta-grid { grid-template-columns: 1fr; }
-.isolation-side .meta-grid div { padding: 7px 0; }
-
-.check-list { margin-top: 14px; border-top: 1px solid var(--line); }
-.check {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: 9px;
-  align-items: baseline;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 12px;
-}
-.check-mark { font-family: var(--mono); }
-.check.is-pass .check-mark { color: var(--ok); }
-.check.is-fail .check-mark { color: var(--bad); }
-.check-detail {
-  max-width: 38ch;
-  min-width: 0;
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: 9.5px;
-  text-align: right;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  overflow-wrap: anywhere;
-}
-
 .foot {
   display: flex;
   justify-content: space-between;
@@ -700,7 +666,6 @@ details summary span:first-of-type { font-size: 13px; font-weight: 600; }
 @media (max-width: 980px) {
   .detail-grid { grid-template-columns: 1fr; }
   .detail-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .isolation-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 860px) {

@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { evaluateRun, importResult, listRuns, prepareRuns, readRun, setFindings, setRunStatus } from '../src/core/runs.mjs';
+import { evaluateRun, importResult, listRuns, prepareRuns, readRun, setFindings, setRuleCheck, setRunStatus } from '../src/core/runs.mjs';
 import { testConfig, cleanup, writeStaticResult } from './helpers.mjs';
 
 const { root, config } = testConfig();
@@ -24,7 +24,7 @@ function prepare(overrides = {}) {
   });
 }
 
-test('Lauf wird mit Snapshot, Gruppe und Sperre vorbereitet', () => {
+test('Lauf wird mit Snapshot, Gruppe und Arbeitsregeln vorbereitet', () => {
   const runs = prepare({ repeat: 3 });
   assert.equal(runs.length, 3);
   assert.equal(new Set(runs.map((run) => run.id)).size, 3);
@@ -32,7 +32,10 @@ test('Lauf wird mit Snapshot, Gruppe und Sperre vorbereitet', () => {
   assert.deepEqual(runs.map((run) => run.repetition.index), [1, 2, 3]);
   for (const run of runs) {
     assert.equal(run.status, 'prepared');
-    assert.equal(run.isolation.benchmark.status, 'unproven');
+    assert.equal(run.rules.mode, 'instruction-only');
+    assert.equal(run.ruleCheck.status, 'unchecked');
+    assert.match(run.rules.text, /nur in deinem Laufordner/i);
+    assert.match(run.runnerPrompt, /Benchmark-Lauf/);
     assert.equal(run.model.verification.status, 'verified');
     const snapshot = fs.readFileSync(path.join(config.dataDir, 'runs', run.id, 'task.md'));
     assert.equal(run.task.sha256, crypto.createHash('sha256').update(snapshot).digest('hex'));
@@ -73,6 +76,18 @@ test('Import erkennt statische Ergebnisse, Status und Befunde', () => {
   const withFindings = readRun(config, run.id);
   assert.deepEqual(withFindings.findings, ['eins', 'zwei']);
   assert.deepEqual(withFindings.violations, ['regel']);
+});
+
+test('Regelprüfung braucht Begründung und wird historisiert', () => {
+  const [run] = prepare();
+  assert.throws(() => setRuleCheck(config, run.id, { verdict: 'violated', evidence: '' }), /Begründung/);
+  assert.throws(() => setRuleCheck(config, run.id, { verdict: 'ok', evidence: 'x' }), /Urteil/);
+  setRuleCheck(config, run.id, { verdict: 'passed', evidence: 'Nur im Arbeitsordner geschrieben.' });
+  setRuleCheck(config, run.id, { verdict: 'violated', evidence: 'Datei außerhalb des Ordners geändert.' });
+  const checked = readRun(config, run.id);
+  assert.equal(checked.ruleCheck.status, 'violated');
+  assert.equal(checked.ruleCheck.history.length, 2);
+  assert.equal(listRuns(config).find((entry) => entry.id === run.id).ruleCheck.status, 'violated');
 });
 
 test('Statuswechsel setzt Dauer nur bei Start', () => {

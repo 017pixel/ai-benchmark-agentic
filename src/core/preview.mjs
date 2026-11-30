@@ -5,7 +5,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureDir, nowIso, readJson, writeJsonAtomic } from './util.mjs';
 import { readRun } from './runs.mjs';
-import { validateProof } from './sandbox.mjs';
 
 const PREVIEW_SERVER = fileURLToPath(new URL('../preview/server.mjs', import.meta.url));
 
@@ -112,10 +111,6 @@ export async function previewStatus(config, id) {
 }
 
 export async function startPreview(config, id, { host } = {}) {
-  const proof = validateProof(config);
-  if (!proof.valid) {
-    throw new Error(`Vorschau gesperrt: ${proof.reasons.join(' ')} Zuerst "bench isolation probe" ausführen.`);
-  }
   const run = readRun(config, id);
   const root = staticRootFor(config, run);
   if (!root) throw new Error('Dieser Lauf hat kein statisches Ergebnis (dist/index.html oder index.html).');

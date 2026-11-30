@@ -36,6 +36,10 @@ test('Veröffentlichung kopiert nur geprüfte Dateien und schreibt ein Manifest'
   const manifest = JSON.parse(fs.readFileSync(path.join(config.resultsDir, item.id, 'manifest.json'), 'utf8'));
   assert.equal(manifest.files.length, 2);
   assert.ok(fs.existsSync(path.join(config.resultsDir, 'index.json')));
+  const publishedRun = JSON.parse(fs.readFileSync(path.join(config.resultsDir, item.id, 'run.json'), 'utf8'));
+  assert.equal(publishedRun.runnerPrompt, null);
+  assert.equal(publishedRun.rules.workspace, 'workspace');
+  assert.equal(publishedRun.rules.text, undefined);
   assert.equal(readRun(config, item.id).publication.published, true);
 });
 

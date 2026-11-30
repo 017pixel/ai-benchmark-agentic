@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { ensureDir, isInside, sha256, writeJsonAtomic } from './util.mjs';
 import { directoryStats, listRuns, readRun, summaryOf } from './runs.mjs';
@@ -105,6 +106,17 @@ function scanFile(file, relative, findings) {
   }
 }
 
+function replacePaths(value, pairs) {
+  if (typeof value === 'string') {
+    return pairs.reduce((text, [from, to]) => (from ? text.replaceAll(from, to) : text), value);
+  }
+  if (Array.isArray(value)) return value.map((entry) => replacePaths(entry, pairs));
+  if (value && typeof value === 'object') {
+    for (const [key, entry] of Object.entries(value)) value[key] = replacePaths(entry, pairs);
+  }
+  return value;
+}
+
 export function publishRun(config, id, { dryRun = false } = {}) {
   const run = readRun(config, id);
   if (!run.result?.available) throw new Error('Der Lauf hat noch kein importiertes Ergebnis.');
@@ -135,6 +147,13 @@ export function publishRun(config, id, { dryRun = false } = {}) {
   }
   fs.copyFileSync(path.join(config.dataDir, 'runs', id, 'task.md'), path.join(target, 'task.md'));
   const publishedRun = structuredClone(run);
+  publishedRun.runnerPrompt = null;
+  publishedRun.rules = {
+    mode: run.rules?.mode || 'instruction-only',
+    workspace: 'workspace',
+    recordedAt: run.rules?.recordedAt || null,
+  };
+  replacePaths(publishedRun, [[config.root, '.'], [os.homedir(), '~']]);
   publishedRun.result = { ...publishedRun.result, path: 'result', publishedPath: true };
   publishedRun.publication = {
     published: true,

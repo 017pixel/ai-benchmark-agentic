@@ -32,7 +32,6 @@ export function loadConfig(overrides = {}) {
       ...base.preview,
       host: process.env.BENCH_PREVIEW_HOST || process.env.BENCH_HUB_HOST || null,
     },
-    sandbox: { ...base.sandbox },
   };
   return {
     ...config,
@@ -40,7 +39,6 @@ export function loadConfig(overrides = {}) {
     hub: { ...config.hub, ...(overrides.hub || {}) },
     preview: { ...config.preview, ...(overrides.preview || {}) },
     publish: { ...config.publish, ...(overrides.publish || {}) },
-    sandbox: { ...config.sandbox, ...(overrides.sandbox || {}) },
   };
 }
 

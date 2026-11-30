@@ -6,7 +6,6 @@
 |---|---|---|
 | `prompts/` | öffentlich | Aufgaben, unverändert |
 | `.data/runs/<id>/` | lokal, Modus 700 | `run.json`, `task.md`, `workspace/`, `result/` |
-| `.data/proofs/<host>.json` | lokal | Isolationsnachweis je Server |
 | `.data/previews/` | lokal | Zustand und Logs der Vorschau |
 | `results/<id>/` | öffentlich | veröffentlichter Lauf mit Manifest |
 | `results/index.json` | öffentlich | Übersicht der veröffentlichten Läufe |
@@ -25,11 +24,11 @@ Format: `YYYYMMDD-HHMMSS-<6hex>`, zum Beispiel `20261130-183000-a1b2c3`.
 
 ## `run.json`
 
-Schema-Version 1. Pflichtfelder:
+Schema-Version 2. Pflichtfelder:
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "20261130-183000-a1b2c3",
   "groupId": "20261130-182900-f00d-g",
   "repetition": { "index": 1, "total": 3 },
@@ -55,10 +54,19 @@ Schema-Version 1. Pflichtfelder:
     "verification": { "status": "verified", "source": "t3-orchestrator-capabilities", "checkedAt": "…" }
   },
   "environment": { "server": "…", "platform": "linux/x64", "repoCommit": "…" },
-  "isolation": {
-    "benchmark": { "status": "unproven", "reason": "…" },
-    "execution": { "status": "not-run", "note": "…" }
+  "rules": {
+    "mode": "instruction-only",
+    "workspace": "/projects/ai-benchmark-agentic/.data/runs/<id>/workspace",
+    "text": "# Arbeitsregeln für diesen Lauf …",
+    "recordedAt": "…"
   },
+  "ruleCheck": {
+    "status": "unchecked",
+    "evidence": "",
+    "checkedAt": null,
+    "history": []
+  },
+  "runnerPrompt": "# Benchmark-Lauf: …",
   "execution": {
     "startedAt": null,
     "endedAt": null,
@@ -103,7 +111,16 @@ Schema-Version 1. Pflichtfelder:
 | `failed` | fehlgeschlagen |
 | `cancelled` | abgebrochen |
 
-Ein vorbereiteter Lauf mit `isolation.benchmark.status: unproven` wird im Hub als gesperrt angezeigt. Der Status bleibt `prepared`, weil kein Lauf stattgefunden hat.
+Ein vorbereiteter Lauf ist bereit für die Ausführung im T3-Chat. Der Status bleibt `prepared`, bis der Coordinator den Lauf startet.
+
+### Regeln und Regelprüfung
+
+- `rules.mode` ist immer `instruction-only`. Es gibt keine technische Isolation.
+- `rules.text` ist die vollständige Anweisung, die auch in `workspace/REGELN.md` liegt.
+- `runnerPrompt` ist der Text, mit dem der Subagent gestartet wird: Regeln plus Aufgabe.
+- `ruleCheck.status` ist `unchecked`, `passed`, `violated` oder `unclear`.
+- `violated` und `unclear` brauchen eine Begründung. Jede Prüfung wird in `history` angehängt.
+- Der Hub zeigt einen Regelverstoß direkt auf der Ergebnis-Karte und im Detail.
 
 ### Bewertung
 
@@ -119,7 +136,7 @@ Unbekannte Dauer, Kosten, Arbeitsverlauf oder Fehler werden nicht erfunden. Sie 
 
 ## Snapshot
 
-`bench prepare` kopiert die ausgewählte Datei aus `prompts/` bytegleich nach `.data/runs/<id>/task.md` und zusätzlich als `workspace/AUFGABE.md`. Der Hash im Lauf bezieht sich auf den Snapshot. Wird der Prompt später geändert, bleibt der alte Lauf unverändert und bekommt eine neue Version, sobald ein neuer Lauf vorbereitet wird.
+`bench prepare` kopiert die ausgewählte Datei aus `prompts/` bytegleich nach `.data/runs/<id>/task.md`, zusätzlich als `workspace/AUFGABE.md` und schreibt `workspace/REGELN.md`. Der Hash im Lauf bezieht sich auf den Snapshot. Wird der Prompt später geändert, bleibt der alte Lauf unverändert und bekommt eine neue Version, sobald ein neuer Lauf vorbereitet wird.
 
 ## Import
 
@@ -186,7 +203,6 @@ Konflikte werden nicht automatisch überschrieben. Bei einem Konflikt wird die V
 - `results/` ist über Git gesichert.
 - Ein Lauf lässt sich aus `run.json`, `task.md` und `result/` vollständig rekonstruieren.
 - Vorschau-Zustände sind flüchtig und werden nach einem Neustart neu aufgebaut.
-- Der Isolationsnachweis ist hostgebunden und wird nach einer Wiederherstellung neu erzeugt.
 
 ## Grenzen
 

@@ -13,13 +13,5 @@
     "maxFiles": 2000,
     "maxBytes": 26214400,
     "maxFileBytes": 5242880
-  },
-  "sandbox": {
-    "memoryMb": 1024,
-    "cpuPercent": 150,
-    "tasksMax": 512,
-    "timeoutSeconds": 600,
-    "tmpfsMb": 512,
-    "proofMaxAgeDays": 30
   }
 }

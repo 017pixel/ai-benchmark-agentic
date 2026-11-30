@@ -2,19 +2,16 @@
 
 ## Erstinstallation auf einem Server
 
-Voraussetzungen: Node 22, Git, unprivilegierte User-Namespaces, systemd-User-Manager, Tailscale.
+Voraussetzungen: Node 22, Git, systemd-User-Manager, Tailscale.
 
 ```bash
 cd /projects/ai-benchmark-agentic
 git pull --ff-only
 node bin/bench.mjs doctor
-node bin/bench.mjs isolation probe
 scripts/install-cli.sh
 scripts/install-hub-service.sh
 curl -fsS "http://$(tailscale ip -4 | head -1):4310/healthz"
 ```
-
-`isolation probe` muss auf jedem Server einmal laufen. Der Nachweis ist hostgebunden und wird nicht über Git geteilt. Auf dem 3070 blockiert AppArmor unprivilegierte User-Namespaces; dort bleibt die Vorschau gesperrt. Die Einstellung nicht ohne ausdrückliche Entscheidung ändern.
 
 Der Installer:
 
@@ -30,12 +27,13 @@ Er fasst keine anderen Dienste an.
 1. `bench tasks` zeigt die Aufgaben.
 2. Der Coordinator prüft Modell und Reasoning mit den T3-Tools.
 3. `bench prepare` legt die Läufe an. Es wird nichts gestartet.
-4. Benchmark-Läufe bleiben gesperrt, solange die Modell-Isolation fehlt.
-5. Ein vorhandenes Ergebnis wird mit `bench import` übernommen.
-6. `bench findings` und `bench evaluate` dokumentieren Befunde und Note. Persönliches Feedback mit `bench feedback`.
-7. `bench publish --dry-run`, dann `bench publish`.
-8. Diff prüfen, committen, pushen. Auf dem zweiten Server pullen.
-9. Hub im T3-Browser prüfen.
+4. Der Coordinator startet den Subagenten mit Aufgabe, Laufordner und `REGELN.md`. Keine weiteren Hinweise während des Laufs.
+5. Nach dem Lauf prüft der Coordinator die Spuren und hält das Urteil mit `bench rules` fest.
+6. Ein vorhandenes Ergebnis wird mit `bench import` übernommen.
+7. `bench findings` und `bench evaluate` dokumentieren Befunde und Note. Persönliches Feedback mit `bench feedback`.
+8. `bench publish --dry-run`, dann `bench publish`.
+9. Diff prüfen, committen, pushen. Auf dem zweiten Server pullen.
+10. Hub im T3-Browser prüfen.
 
 ## Backup
 
@@ -55,9 +53,8 @@ Veröffentlichte Arbeit liegt in `results/` und ist über Git gesichert.
 1. Repository klonen oder `git pull --ff-only`.
 2. `.data/` aus dem Backup zurückholen, falls lokale Läufe gebraucht werden.
 3. `node bin/bench.mjs doctor`.
-4. `node bin/bench.mjs isolation probe` neu ausführen. Der alte Nachweis kann nach einem Serverwechsel oder Skriptupdate ungültig sein.
-5. `scripts/install-hub-service.sh`.
-6. Healthcheck und einen Lauf im Browser öffnen.
+4. `scripts/install-hub-service.sh`.
+5. Healthcheck und einen Lauf im Browser öffnen.
 
 ## Update-Vertrag
 
@@ -71,11 +68,10 @@ Pflicht bei jedem Update:
 
 1. `git status` und `git diff` prüfen. Fremde Änderungen nicht mitnehmen.
 2. `npm test` und `node bin/bench.mjs doctor`.
-3. Bei Änderungen an `scripts/sandbox.sh`: `bench isolation probe` auf beiden Servern neu.
-4. Version in `package.json`, `CHANGELOG.md` und Hub-Footer zusammen aktualisieren.
-5. `scripts/install-hub-service.sh` nur bei Code- oder Assetänderungen. Ein reiner Datenpull braucht keinen Neustart.
-6. Danach `curl` gegen `/healthz` auf beiden Servern.
-7. T3 Code, Wrapt, code-server und Hermes nicht neu starten.
+3. Version in `package.json`, `CHANGELOG.md` und Hub-Footer zusammen aktualisieren.
+4. `scripts/install-hub-service.sh` nur bei Code- oder Assetänderungen. Ein reiner Datenpull braucht keinen Neustart.
+5. Danach `curl` gegen `/healthz` auf beiden Servern.
+6. T3 Code, Wrapt, code-server und Hermes nicht neu starten.
 
 Kleine Updates sollen innerhalb von 15 Minuten draußen sein. Große dürfen bis zu zwei Stunden brauchen. Blockiert ein Schritt länger als 20 Minuten, wird er gemeldet, statt die vollständige E2E-Suite als Beruhigungsübung zu starten.
 
@@ -108,7 +104,7 @@ tail -n 50 .data/previews/<id>.log
 - `.data/` bleibt lokal und Modus 700.
 - Der Hub hat keine Anmeldung. Der Schutz ist die Tailscale-Bindung. Wer Zugriff auf das Tailnet hat, sieht die Ergebnisse.
 - Die Vorschau ist eine eigene Origin, aber kein eigener Browser-Sandbox-Prozess.
-- Der Sandbox-Nachweis ist Voraussetzung für die Vorschau. Fehlt er, bleibt der Button wirkungslos.
+- Die Arbeitsregeln verhindern nichts technisch. Sie sind eine Anweisung, die der Coordinator nachträglich prüft.
 - Bei einem vermuteten Geheimnis in `results/`: Veröffentlichung stoppen, History prüfen, Wert rotieren. Git-History bleibt öffentlich.
 
 ## Flotte

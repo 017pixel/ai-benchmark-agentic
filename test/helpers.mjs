@@ -10,7 +10,6 @@ export function testConfig(overrides = {}) {
     config: loadConfig({
       dataDir: path.join(root, '.data'),
       resultsDir: path.join(root, 'results'),
-      sandbox: { timeoutSeconds: 30, proofMaxAgeDays: 30 },
       preview: { portStart: 45120, portEnd: 45140 },
       ...overrides,
     }),

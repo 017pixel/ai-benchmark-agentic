@@ -7,9 +7,7 @@ import { repoInfo, resolveHost } from '../core/config.mjs';
 import { listRuns, readRun } from '../core/runs.mjs';
 import { listTasks } from '../core/tasks.mjs';
 import { previewStatus, startPreview, stopPreview } from '../core/preview.mjs';
-import { proofSummary, sandboxCapabilities } from '../core/sandbox.mjs';
-import { T3_DELEGATION } from '../core/t3.mjs';
-import { renderError, renderIsolation, renderOverview, renderRun } from './render.mjs';
+import { renderError, renderOverview, renderRun } from './render.mjs';
 
 const ASSETS = fileURLToPath(new URL('./assets', import.meta.url));
 const ASSET_FILES = new Set(['hub.css', 'hub.js']);
@@ -127,16 +125,6 @@ export function createHub(config, { host, port, token = crypto.randomBytes(24).t
         res.end(body);
         return;
       }
-      if (pathname === '/isolation') {
-        sendHtml(res, 200, renderIsolation({
-          proof: proofSummary(config),
-          capabilities: sandboxCapabilities(),
-          t3: T3_DELEGATION,
-          token,
-          version: info.version,
-        }));
-        return;
-      }
       if (pathname === '/api/runs') {
         sendJson(res, 200, { runs: listRuns(config) });
         return;
@@ -182,7 +170,7 @@ export function createHub(config, { host, port, token = crypto.randomBytes(24).t
           return;
         }
         const preview = await previewStatus(config, id).catch(() => null);
-        sendHtml(res, 200, renderRun({ run, preview, proof: proofSummary(config), token, version: info.version }));
+        sendHtml(res, 200, renderRun({ run, preview, token, version: info.version }));
         return;
       }
       if (pathname === '/') {

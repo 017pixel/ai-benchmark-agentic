@@ -10,13 +10,13 @@ import {
   prepareRuns,
   readRun,
   setFindings,
+  setRuleCheck,
   setRunStatus,
   summaryOf,
 } from './core/runs.mjs';
 import { publishRun } from './core/publish.mjs';
 import { listPreviews, previewStatus, startPreview, stopPreview } from './core/preview.mjs';
-import { proofSummary, probeIsolation, sandboxCapabilities, validateProof } from './core/sandbox.mjs';
-import { T3_DELEGATION } from './core/t3.mjs';
+import { RULES_MODE } from './core/rules.mjs';
 import { createHub, listenHub } from './hub/server.mjs';
 import { formatBytes, formatDate, hostName, runGit } from './core/util.mjs';
 
@@ -51,8 +51,6 @@ function gitState(root) {
 
 function doctor(config, { json = false } = {}) {
   const tasks = listTasks(config.root);
-  const proof = proofSummary(config);
-  const caps = sandboxCapabilities();
   const git = gitState(config.root);
   const checks = [
     { id: 'node', ok: Number(process.versions.node.split('.')[0]) >= 22, detail: `Node ${process.versions.node}` },
@@ -60,8 +58,6 @@ function doctor(config, { json = false } = {}) {
     { id: 'data', ok: canWriteDirectory(config.dataDir), detail: config.dataDir },
     { id: 'results', ok: canWriteDirectory(config.resultsDir), detail: config.resultsDir },
     { id: 'git', ok: git.commit !== 'unbekannt', detail: `${git.branch} · ${git.commit}${git.dirty ? ' · uncommitted' : ''}` },
-    { id: 'sandbox', ok: proof.valid, detail: proof.valid ? `gültig bis ${formatDate(proof.expiresAt)}` : proof.reasons.join(' ') },
-    { id: 'benchmark-isolation', ok: false, detail: 'T3-Delegation: keine Modell-Isolation nachgewiesen' },
     { id: 'hub-config', ok: true, detail: `${config.hub.host}:${config.hub.port}` },
   ];
   const result = {
@@ -69,11 +65,8 @@ function doctor(config, { json = false } = {}) {
     server: hostName(),
     git,
     tasks: tasks.length,
-    proof,
-    capabilities: caps,
-    t3: T3_DELEGATION,
+    rules: { mode: RULES_MODE, technical: false },
     checks,
-    benchmarkRuns: 'locked',
   };
   if (json) {
     out(JSON.stringify(result, null, 2));
@@ -88,11 +81,8 @@ function doctor(config, { json = false } = {}) {
     out(`${check.ok ? '✓' : '×'} ${check.id.padEnd(20)} ${check.detail}`);
   }
   out('');
-  out('Sandbox für erzeugten Code: ' + (proof.valid ? 'nachgewiesen' : 'nicht nachgewiesen'));
-  out('T3-Delegation für Modelle:   nicht isoliert');
-  out('Benchmark-Läufe:             GESPERRT');
-  out('');
-  out('Der Sandbox-Nachweis deckt keinen T3-Modellprozess ab. Siehe docs/ISOLATION.md.');
+  out('Arbeitsregeln:              nur Anweisung, keine technische Isolation');
+  out('Regelprüfung:               Coordinator prüft nach jedem Lauf');
 }
 
 function canWriteDirectory(dir) {
@@ -143,7 +133,7 @@ function prepareCommand(config, values) {
   }
   out('');
   out(`Aufgaben-Snapshot: ${runs[0].task.sha256}`);
-  out('Nicht gestartet. Benchmark-Läufe sind gesperrt, bis die Modell-Isolation nachgewiesen ist.');
+  out('Nicht gestartet. Der Coordinator startet den Lauf im T3-Chat und prüft danach die Arbeitsregeln.');
 }
 
 function listCommand(config, { json = false } = {}) {
@@ -185,7 +175,8 @@ function showCommand(config, id, { json = false } = {}) {
   out(`${run.model.provider}/${run.model.model} · Reasoning ${run.model.reasoning.map((entry) => `${entry.id}${entry.value ? `=${entry.value}` : ''}`).join(', ') || 'unbekannt'} · Wiederholung ${run.repetition.index}/${run.repetition.total}`);
   out(`Erstellt: ${formatDate(run.createdAt)} · Server: ${run.environment.server}`);
   out(`Aufgabe: ${run.task.file} · SHA-256 ${run.task.sha256}`);
-  out(`Isolation: ${run.isolation.benchmark.status}`);
+  out(`Regeln: ${run.rules?.workspace || 'unbekannt'} · nur Arbeitsanweisung, keine technische Isolation`);
+  out(`Regelprüfung: ${run.ruleCheck?.status || 'unchecked'}${run.ruleCheck?.evidence ? ` · ${run.ruleCheck.evidence}` : ''}`);
   out(`Ergebnis: ${run.result.available ? `${run.result.files} Dateien · ${formatBytes(run.result.bytes)}` : 'nicht importiert'}`);
   out(`Coordinator: ${run.evaluation.coordinator.score ?? 'offen'}${run.evaluation.coordinator.rationale ? ` · ${run.evaluation.coordinator.rationale}` : ''}`);
   out(`Persönlich:  ${run.evaluation.personal.score ?? 'offen'}${run.evaluation.personal.feedback ? ` · ${run.evaluation.personal.feedback}` : ''}`);
@@ -326,28 +317,6 @@ async function hubCommand(config, action, values) {
   });
 }
 
-async function isolationCommand(config, action) {
-  if (action === 'probe') {
-    out('Starte Isolationsprüfung. Der Nachweis gilt nur für erzeugten Code.');
-    const proof = await probeIsolation(config);
-    for (const check of proof.checks) {
-      out(`${check.pass ? '✓' : '×'} ${check.label}`);
-    }
-    if (proof.failure) out(`\n${proof.failure.message}`);
-    out('');
-    out(`Ergebnis: ${proof.ok ? 'bestanden' : 'nicht bestanden'} · ${proof.generatedAt} · gültig bis ${proof.expiresAt}`);
-    out(`Nachweis: ${path.join(config.dataDir, 'proofs', `${proof.host.replaceAll(/[^a-zA-Z0-9.-]/g, '_')}.json`)}`);
-    if (!proof.ok) process.exitCode = 2;
-    return;
-  }
-  const proof = proofSummary(config);
-  out(`Sandbox (erzeugter Code): ${proof.valid ? 'gültig' : 'nicht gültig'}`);
-  if (proof.generatedAt) out(`  Erstellt: ${formatDate(proof.generatedAt)} · läuft ab: ${formatDate(proof.expiresAt)}`);
-  if (proof.reasons.length) for (const reason of proof.reasons) out(`  × ${reason}`);
-  out(`T3-Delegation (Modell): nicht isoliert (${T3_DELEGATION.checkedAtLabel})`);
-  out('Benchmark-Läufe: GESPERRT');
-}
-
 async function main(argv) {
   const [command = 'help', ...rest] = argv;
   const config = loadConfig();
@@ -465,6 +434,21 @@ async function main(argv) {
       out(`${run.id}: ${run.findings.length} Befunde, ${run.violations.length} Regelverstöße.`);
       return;
     }
+    if (command === 'rules') {
+      const { values, positionals } = parseArgs({
+        args: rest,
+        options: { verdict: { type: 'string' }, evidence: { type: 'string' } },
+        allowPositionals: true,
+      });
+      if (!positionals[0]) throw new Error('Bitte eine Lauf-ID angeben.');
+      if (!values.verdict) throw new Error('Bitte --verdict passed|violated|unclear angeben.');
+      const run = setRuleCheck(config, positionals[0], {
+        verdict: values.verdict,
+        evidence: values.evidence,
+      });
+      out(`${run.id}: Regelprüfung ${run.ruleCheck.status}${run.ruleCheck.evidence ? ` · ${run.ruleCheck.evidence}` : ''}`);
+      return;
+    }
     if (command === 'publish') {
       const { values, positionals } = parseArgs({
         args: rest,
@@ -496,10 +480,6 @@ async function main(argv) {
       await hubCommand(config, positionals[0] || 'start', values);
       return;
     }
-    if (command === 'isolation') {
-      await isolationCommand(config, rest[0] || 'status');
-      return;
-    }
     throw new Error(`Unbekannter Befehl: ${command}`);
   } catch (error) {
     fail(error.message);
@@ -511,7 +491,7 @@ function printHelp() {
 
 Aufruf: bench <befehl> [optionen]
 
-  doctor                  Umgebung, Sandbox-Nachweis und Sperren prüfen
+  doctor                  Umgebung und Konfiguration prüfen
   tasks                   Aufgaben in prompts/ auflisten
   prepare                 Lauf vorbereiten, ohne zu starten
   list                    Läufe auflisten
@@ -520,14 +500,14 @@ Aufruf: bench <befehl> [optionen]
   evaluate <id>           Coordinator-Note setzen
   feedback <id>           Persönliche Note setzen
   findings <id>           Befunde und Regelverstöße festhalten
+  rules <id>              Regelprüfung festhalten
   status <id> <status>    Laufstatus setzen
   publish <id> | --all    Ergebnis prüfen und veröffentlichen
   preview start|stop|status|list
   hub [status|url]        Hub starten oder prüfen
-  isolation probe|status  Sandbox prüfen
 
 Der Coordinator läuft im T3-Chat. Diese CLI startet keine Benchmarks.
-Benchmark-Läufe bleiben gesperrt, bis die Modell-Isolation nachgewiesen ist.`);
+Die Arbeitsregeln sind eine Anweisung an das Modell, keine technische Isolation.`);
 }
 
 export { main };

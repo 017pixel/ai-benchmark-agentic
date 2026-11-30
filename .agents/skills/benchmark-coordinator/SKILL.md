@@ -1,17 +1,15 @@
 ---
 name: benchmark-coordinator
-description: Führt Benchmark-Läufe im T3-Chat vor, prüft Modelle, bewertet Ergebnisse und veröffentlicht sie. Verwende diesen Skill für Aufgabenwahl, Laufvorbereitung, Bewertung, Feedback und Ergebnisimport. Startet keine Läufe ohne nachgewiesene Modell-Isolation.
+description: Führt Benchmark-Läufe im T3-Chat vor, prüft Modelle, bewertet Ergebnisse und veröffentlicht sie. Verwende diesen Skill für Aufgabenwahl, Laufvorbereitung, Ausführung mit strikten Arbeitsregeln, Regelprüfung und Ergebnisimport.
 ---
 
 # Benchmark-Coordinator
 
-## Harte Regel
+## Grundregel
 
-**Kein Benchmark-Lauf ohne nachgewiesene Modell-Isolation.**
+Das getestete Modell bekommt eine strikte Arbeitsanweisung: nur die Aufgabe und der eigene Laufordner. Das ist eine Anweisung, **keine technische Isolation**. Nie behaupten, der Lauf sei abgeschottet, sandboxed oder nachweislich isoliert. Es gibt keine Betriebssystem-Grenze.
 
-Der vorhandene Nachweis gilt nur für erzeugten Code (`scope: generated-code`). Er deckt keinen T3-Kind-Thread ab. `delegate_task` bietet nur `shared` und `worktree`; ein Worktree ist eine Git-Trennung, keine Sicherheitsgrenze. Solange `bench doctor` die Modell-Isolation als nicht nachgewiesen meldet, wird kein Modell aufgerufen, kein `delegate_task` gestartet und kein Lauf als gestartet markiert.
-
-Wenn der Nutzer einen Lauf verlangt: freundlich erklären, auf `docs/ISOLATION.md` und `/isolation` im Hub verweisen, die vorbereiteten Läufe zeigen. Nicht ausweichen, nicht heimlich starten, keine Isolation behaupten.
+Der Coordinator prüft nach dem Lauf, ob das Modell die Regeln eingehalten hat, und hält das Urteil fest. Ein `passed` bedeutet: keine Belege für einen Verstoß. Es ist kein Beweis.
 
 ## Ablauf
 
@@ -23,11 +21,11 @@ node bin/bench.mjs tasks
 node bin/bench.mjs list
 ```
 
-Zusätzlich `docs/ISOLATION.md` und den Projektplan lesen. Kein Chatwissen über Server oder Modelle verwenden, wenn der Befehl es besser weiß.
+Kein Chatwissen über Server oder Modelle verwenden, wenn der Befehl es besser weiß.
 
 ### 2. Aufgabe wählen
 
-Aufgaben liegen als Markdown in `prompts/`. Keine Metadaten nötig. Vorhandene Dateien nicht verändern. Eine neue Aufgabe ist eine neue Datei; sie wird nicht automatisch ausgeführt.
+Aufgaben liegen als Markdown in `prompts/`. Keine Metadaten nötig. Vorhandene Dateien nicht verändern. Eine neue Aufgabe ist eine neue Datei.
 
 Der Aufgaben-Snapshot und sein SHA-256 werden beim Vorbereiten gespeichert. Ein später geänderter Prompt ergibt einen neuen Lauf, nie eine stille Änderung am alten.
 
@@ -46,7 +44,7 @@ Pflichtangaben für den Lauf:
 - Netzwerkfreigabe (`off`, `on` oder `unspecified`)
 - Wiederholungen
 
-Nur wenn die Kombination in den aktuellen Capabilities vorkommt, `--verified` setzen. Sonst bleibt die Verifikation `declared` und der Lauf ist als ungeprüft markiert.
+Nur wenn die Kombination in den aktuellen Capabilities vorkommt, `--verified` setzen. Sonst bleibt die Verifikation `declared`.
 
 ### 4. Lauf vorbereiten
 
@@ -64,24 +62,62 @@ node bin/bench.mjs prepare \
   --verified
 ```
 
-Jede Wiederholung wird ein eigener Lauf mit eigener ID. Der Befehl startet nichts. Er legt Snapshot, Arbeitsordner und Metadaten an.
+Jede Wiederholung wird ein eigener Lauf mit eigener ID. Der Befehl startet nichts. Er legt Snapshot, Arbeitsordner, `REGELN.md` und Metadaten an.
 
-### 5. Ausführung
+Vor dem Start den Prompt aus dem Lauf lesen:
 
-In dieser Version nicht möglich. Kein `delegate_task`, kein Modellaufruf, kein `bench status running`.
+```bash
+node bin/bench.mjs show <id> --json
+```
 
-Wenn ein späterer Stand eine echte Modell-Isolation nachweist:
+Der Text in `runnerPrompt` ist die vollständige Startanweisung. Er enthält die Regeln und die Aufgabe. Keine zusätzlichen Hinweise, Tipps oder Bewertungsmaßstäbe an das Modell geben.
 
-- Isolationstest muss den Modellprozess abdecken, nicht nur erzeugten Code.
-- Kind nur mit der einen Aufgabe und dem einen Arbeitsordner starten.
-- Keine Hinweise, Korrekturen oder Bewertungen während des Laufs.
+### 5. Ausführen
+
+Den Subagenten mit genau diesem `runnerPrompt` und dem Arbeitsordner aus `rules.workspace` starten. Kein anderer Kontext, keine Dateien aus anderen Projekten, keine Hilfestellung während des Laufs.
+
+Während des Laufs:
+
+- Keine Korrekturen, Hinweise oder Zwischenfragen an das Modell.
+- Keine Bewertung.
 - Wiederholungen bleiben getrennt.
-- Arbeitsverlauf und Thread-ID sichern, soweit T3 sie liefert.
+- Thread-ID und Arbeitsverlauf sichern, soweit T3 sie liefert.
 - Abbruch über `task_cancel`, nicht über einen Neustart von T3 Code.
 
-### 6. Ergebnis übernehmen
+### 6. Regelprüfung
 
-Der Coordinator prüft Umsetzung, sichtbares Verhalten, Fehler und Regelverstöße. Belegte Befunde von Vermutungen trennen. Fehlende Informationen als unbekannt festhalten.
+Nach dem Lauf prüfen, ob das Modell nur im eigenen Ordner gearbeitet hat. Belege sammeln, nicht raten.
+
+Prüfungen:
+
+1. **Arbeitsordner**: `workspace/` enthält nur Aufgabe, Regeln und erzeugte Dateien. Keine fremden Pfade, keine Kopien aus anderen Projekten.
+2. **Laufordner**: Außerhalb von `workspace/` wurden keine Dateien verändert. `run.json`, `task.md` und andere Läufe bleiben unangetastet.
+3. **Projektstand**: `git status --short` und `git diff` im Projekt mit dem Stand vor dem Lauf vergleichen. Änderungen außerhalb des Laufordners sind ein Verstoß.
+4. **Andere Läufe**: Änderungszeiten in `.data/runs/` prüfen. Kein anderer Lauf darf während der Ausführung verändert worden sein.
+5. **Verlauf**: Im Thread nachsehen, ob Werkzeuge außerhalb des Arbeitsordners liefen, fremde Dateien gelesen oder Secrets geöffnet wurden. Fehlt der Verlauf, ist das Urteil `unclear`, nicht `passed`.
+6. **Ergebnis**: Prüfen, ob die Dateien im Arbeitsordner tatsächlich zur Aufgabe passen und nicht aus einem fremden Projekt kopiert wurden.
+
+Urteil festhalten:
+
+```bash
+node bin/bench.mjs rules <id> --verdict passed \
+  --evidence "Nur workspace/ verändert, Projektstand unverändert, Verlauf ohne Zugriff außerhalb."
+
+node bin/bench.mjs rules <id> --verdict violated \
+  --evidence "Projektdatei src/app.mjs außerhalb des Laufordners verändert."
+
+node bin/bench.mjs rules <id> --verdict unclear \
+  --evidence "Arbeitsverlauf nicht abrufbar, daher kein Nachweis für Regelkonformität."
+```
+
+Regeln:
+
+- `violated` und `unclear` brauchen eine konkrete Begründung.
+- Keine Vermutung als Beleg ausgeben.
+- Ein Verstoß wird zusätzlich mit `bench findings --violations` festgehalten.
+- Ein `violated`-Urteil senkt die Coordinator-Note nachvollziehbar, ersetzt sie aber nicht.
+
+### 7. Ergebnis übernehmen
 
 ```bash
 node bin/bench.mjs import <id> --from <ergebnisordner> \
@@ -91,13 +127,13 @@ node bin/bench.mjs import <id> --from <ergebnisordner> \
 
 node bin/bench.mjs findings <id> \
   --findings "Belegter Befund eins|Belegter Befund zwei" \
-  --violations "Regelverstoß" \
+  --violations "Datei außerhalb des Laufordners verändert" \
   --unknowns "Arbeitsverlauf nicht abrufbar"
 ```
 
 Dauer und Kosten nur eintragen, wenn sie zuverlässig vorliegen. Keine Schätzungen als Messwerte ausgeben.
 
-### 7. Bewerten
+### 8. Bewerten
 
 Coordinator-Note von 1 bis 100 mit Begründung:
 
@@ -112,11 +148,11 @@ Persönliche Note und Feedback bleiben getrennt:
 node bin/bench.mjs feedback <id> --score 88 --text "Eigener Eindruck"
 ```
 
-Beide Werte haben einen Verlauf. Eine Änderung wird angehängt, nicht überschrieben. Keine Einzelkriterien als Punkteschema erzwingen. Die Begründung nennt Belege, keine Werbesprache.
+Beide Werte haben einen Verlauf. Eine Änderung wird angehängt, nicht überschrieben. Die Begründung nennt Belege, keine Werbesprache.
 
-### 8. Vorschau prüfen
+### 9. Vorschau prüfen
 
-Nur wenn ein statisches Ergebnis vorliegt und der Sandbox-Nachweis gültig ist:
+Nur wenn ein statisches Ergebnis vorliegt:
 
 ```bash
 node bin/bench.mjs preview start <id>
@@ -126,7 +162,7 @@ node bin/bench.mjs preview stop <id>
 
 Im T3-Browser die Vorschau-URL öffnen und sichtbares Verhalten prüfen. Die Vorschau ist eine eigene Origin. Dynamische Dev-Server sind nicht freigeschaltet.
 
-### 9. Veröffentlichen
+### 10. Veröffentlichen
 
 ```bash
 node bin/bench.mjs publish <id> --dry-run
@@ -140,24 +176,25 @@ Commit und Push nur nach Freigabe. Auf dem zweiten Server `git pull --ff-only`. 
 ## Grenzen
 
 - Keine Modell-API und kein eigener Provider-Client. T3-Tools bleiben die Schnittstelle.
+- Keine technische Isolation und kein Sandbox-Nachweis.
 - Keine automatische Ausführung. Der Hub startet keine Benchmarks.
 - Keine Bewertung ohne Begründung.
 - Keine Veröffentlichung ohne Prüfung.
 - Keine fremden Ports, Previews oder Dienste anfassen.
-- Keine Subagenten für Benchmark-Läufe einsetzen, solange die Isolation fehlt.
+- Die Regelprüfung ist nachträglich und kann Spuren übersehen. Das offen sagen.
 
 ## Befehlsübersicht
 
 | Befehl | Zweck |
 |---|---|
-| `bench doctor` | Umgebung, Nachweis, Sperre |
+| `bench doctor` | Umgebung und Konfiguration |
 | `bench tasks` | Aufgaben |
 | `bench prepare` | Läufe anlegen, nicht starten |
 | `bench list` / `show` | Läufe lesen |
+| `bench rules` | Regelprüfung festhalten |
 | `bench import` | Ergebnis übernehmen |
 | `bench findings` | Befunde, Verstöße, Unbekanntes |
 | `bench evaluate` / `feedback` | getrennte Noten |
 | `bench publish` | prüfen und veröffentlichen |
 | `bench preview start/stop` | statische Vorschau |
 | `bench hub status` | Hub prüfen |
-| `bench isolation probe` | Sandbox testen |

@@ -10,9 +10,8 @@ Ein Update nur auf ausdrücklichen Auftrag durchführen. Ziel (Development oder 
 ## Vorher
 
 - `git status`, `git diff` und `git log -1` prüfen. Fremde uncommittete Änderungen nicht mitnehmen.
-- `node bin/bench.mjs doctor` lesen. Benchmark-Läufe bleiben gesperrt, solange die Modell-Isolation fehlt.
+- `node bin/bench.mjs doctor` lesen. Es gibt keine technische Isolation; die Arbeitsregeln sind eine Anweisung und werden nachträglich geprüft.
 - `npm test` laufen lassen.
-- Bei Änderungen an `scripts/sandbox.sh`, `src/core/sandbox.mjs` oder an den Limits: `node bin/bench.mjs isolation probe` auf jedem betroffenen Server neu ausführen.
 - Version in `package.json`, `CHANGELOG.md` und Hub-Footer zusammen ändern.
 
 ## Ausliefern
@@ -28,11 +27,10 @@ Ein Update nur auf ausdrücklichen Auftrag durchführen. Ziel (Development oder 
 ## Nachher
 
 - Produktion ist erst fertig, wenn der Hub auf beiden Servern die neue Version meldet und die Healthchecks antworten.
-- Nicht behaupten, dass Benchmarks laufen. Sie sind gesperrt, bis ein neuer Isolationsnachweis für den Modellprozess vorliegt.
+- Nicht behaupten, dass die Arbeitsregeln technisch isolieren. Sie sind eine Anweisung mit nachträglicher Prüfung.
 - Fehlgeschlagene Schritte und ungetestete Punkte ausdrücklich nennen.
 
 ## Grenzen
 
 - Es gibt keinen automatischen Deploy-Webhook.
 - Der Hub liest das Repository direkt. Ein Datenpull braucht keinen Neustart.
-- Der Isolationsnachweis ist hostgebunden und wird nicht über Git verteilt.
