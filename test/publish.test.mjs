@@ -48,7 +48,8 @@ test('Veröffentlichung stoppt bei Geheimnisdateien und Tokens', () => {
   importResult(config, item.id, result);
   assert.throws(() => publishRun(config, item.id), /gestoppt/);
   fs.rmSync(path.join(result, '.env'));
-  fs.writeFileSync(path.join(result, 'config.js'), 'const token = "ghp_abcdefghijklmnopqrstuvwxyz123456";');
+  const fakeToken = ['ghp', 'abcdefghijklmnopqrstuvwxyz123456'].join('_');
+  fs.writeFileSync(path.join(result, 'config.js'), `const token = "${fakeToken}";`);
   importResult(config, item.id, result);
   assert.throws(() => publishRun(config, item.id), /gestoppt/);
 });
