@@ -26,6 +26,8 @@ node bin/bench.mjs isolation probe
 node bin/bench.mjs hub
 ```
 
+Nach `scripts/install-cli.sh` steht der Befehl als `bench` in `~/.local/bin` bereit.
+
 Ohne Tailscale bindet der Hub an `127.0.0.1`. Im Flottenbetrieb erkennt er die Tailscale-IPv4 automatisch und lauscht nur dort.
 
 ## Befehle

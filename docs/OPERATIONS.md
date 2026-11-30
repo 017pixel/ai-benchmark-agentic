@@ -9,6 +9,7 @@ cd /projects/ai-benchmark-agentic
 git pull --ff-only
 node bin/bench.mjs doctor
 node bin/bench.mjs isolation probe
+scripts/install-cli.sh
 scripts/install-hub-service.sh
 curl -fsS "http://$(tailscale ip -4 | head -1):4310/healthz"
 ```
