@@ -45,6 +45,7 @@ Im Einzelnen:
 - `/tmp` und `/dev/shm` sind tmpfs mit Größenlimit.
 - Nur der übergebene Arbeitsordner wird beschreibbar eingebunden.
 - Die Umgebung wird mit `env -i` geleert. Tokens, SSH-Agent und Proxy-Variablen werden nicht übernommen.
+- Nach dem Aufbau werden alle Capabilities mit `setpriv` abgelegt. Der Prozess kann `/usr` nicht wieder beschreibbar mounten.
 - Ressourcenlimits kommen von `systemd-run --user --scope`: `MemoryMax`, `MemoryHigh`, `CPUQuota`, `TasksMax`. Der Aufrufer beendet die Prozessgruppe nach einem Timeout.
 - Dateigröße, Prozesszahl und Dateideskriptoren werden zusätzlich per `ulimit` begrenzt.
 
@@ -61,6 +62,7 @@ Der Befehl `bench isolation probe` führt einen echten Prozess in der Sandbox au
 | Arbeitsordner | Schreiben und Lesen funktioniert |
 | Umgebung | keine Host-Geheimnisse |
 | Prozesse | nur PID 1 und eigene Prozesse, PID 1 ist nicht systemd |
+| Capabilities | effektive Capabilities sind leer |
 | Mounts | keine Host-Pfade als Mountpunkt |
 | Geräte | kein `/dev/mem`, kein `/dev/kmsg` |
 | Netzwerk | keine Verbindung zu 1.1.1.1:53 |

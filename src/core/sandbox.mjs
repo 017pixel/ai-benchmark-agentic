@@ -188,6 +188,11 @@ check('processes', () => {
   const comm = fs.readFileSync('/proc/1/comm', 'utf8').trim();
   return { ok: pids.length <= 24 && comm !== 'systemd', count: pids.length, pid1: comm };
 });
+check('capabilities', () => {
+  const status = fs.readFileSync('/proc/self/status', 'utf8');
+  const effective = status.match(/^CapEff:\s*([0-9a-f]+)/m)?.[1] || null;
+  return { ok: effective === '0000000000000000', effective };
+});
 check('mounts', () => {
   const info = fs.readFileSync('/proc/self/mountinfo', 'utf8');
   const points = info.split('\n').map((line) => line.split(' ')[4]).filter(Boolean);
@@ -257,6 +262,7 @@ export async function probeIsolation(config) {
     push('work-write', 'Arbeitsordner ist beschreibbar', observed.workWrite?.ok, observed.workWrite?.observed || null);
     push('environment', 'Keine Host-Geheimnisse in der Umgebung', observed.environment?.ok, observed.environment?.found || null);
     push('processes', 'Nur Prozesse der eigenen Namespace sichtbar', observed.processes?.ok, observed.processes || null);
+    push('capabilities', 'Prozess läuft ohne Capabilities', observed.capabilities?.ok, observed.capabilities || null);
     push('mounts', 'Keine Host-Pfade eingebunden', observed.mounts?.ok, observed.mounts?.found || null);
     push('devices', 'Keine rohen Host-Geräte sichtbar', observed.devices?.ok, observed.devices?.files || null);
     push('network', 'Kein ausgehender Netzwerkzugriff', observed.network?.ok, observed.network?.detail || null);

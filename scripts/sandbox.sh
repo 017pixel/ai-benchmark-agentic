@@ -83,6 +83,22 @@ unshare --user --map-root-user --mount --pid --net --uts --fork --kill-child \
     ulimit -u 512 2>/dev/null || true
     ulimit -n 1024 2>/dev/null || true
 
+    if [ -x /usr/bin/setpriv ]; then
+      exec chroot "$ROOT" /usr/bin/setpriv \
+        --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs \
+        /usr/bin/env -i \
+        PATH=/usr/local/bin:/usr/bin:/bin \
+        HOME=/work \
+        TMPDIR=/tmp \
+        XDG_CACHE_HOME=/tmp/.cache \
+        npm_config_cache=/tmp/npm-cache \
+        LANG=C.UTF-8 \
+        LC_ALL=C.UTF-8 \
+        TERM=xterm-256color \
+        BENCH_SANDBOX=1 \
+        "$@"
+    fi
+
     exec chroot "$ROOT" /usr/bin/env -i \
       PATH=/usr/local/bin:/usr/bin:/bin \
       HOME=/work \
