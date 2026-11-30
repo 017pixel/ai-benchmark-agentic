@@ -1,0 +1,4 @@
+Die Dateien GTA_Clon_Benchmark.md, Haus_der_Zukunft.md, Minecraft-Clone.md,
+Parcour-World.md, Portfolio.md und Terraria-Clone.md stammen unverändert aus
+https://github.com/017pixel/ai-model-benchmarks/tree/main/Promts
+Copyright und Lizenz siehe https://github.com/017pixel/ai-model-benchmarks/blob/main/LICENSE
