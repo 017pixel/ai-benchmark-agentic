@@ -4,11 +4,11 @@
 
 | Prüfung | Ergebnis |
 |---|---|
-| Erzeugter Code in OS-Sandbox | auf 3060 bestanden, Nachweis gültig bis 30.12.2026 |
-| Host-Dateien lesen | blockiert |
-| Host-Dateien schreiben | blockiert |
-| Ausgehendes Netzwerk | blockiert |
-| Ressourcenlimits | systemd-Scope, MemoryMax 1024 MB, CPUQuota 150 %, TasksMax 512 |
+| Erzeugter Code in OS-Sandbox | 3060 bestanden; 3070 durch AppArmor blockiert |
+| Host-Dateien lesen | auf 3060 blockiert |
+| Host-Dateien schreiben | auf 3060 blockiert |
+| Ausgehendes Netzwerk | auf 3060 blockiert |
+| Ressourcenlimits | auf 3060 systemd-Scope, MemoryMax 1024 MB, CPUQuota 150 %, TasksMax 512 |
 | T3-Modellprozess isoliert | nein |
 | Benchmark-Läufe | gesperrt |
 
@@ -78,6 +78,12 @@ Der Nachweis wird unter `.data/proofs/<hostname>.json` gespeichert. Er ist an Ho
 - Der Arbeitsordner liegt auf dem Host-Dateisystem. Die tmpfs-Grenze gilt für `/tmp`, nicht für ein unbegrenztes Projektverzeichnis. Läufe werden deshalb mit Timeout und Größenprüfung behandelt.
 - Die Sandbox verhindert keine Seitenkanäle über CPU, Cache oder Zeitmessung.
 - Sie schützt keine Zugangsdaten, die ein Modell ohnehin im T3-Prozess sieht.
+
+### Serverunterschied 3070
+
+Auf dem 3070 blockiert `kernel.apparmor_restrict_unprivileged_userns=1` das Anlegen einer User-Namespace. `unshare --user --map-root-user true` endet mit `Operation not permitted`. Deshalb kann dort kein Sandbox-Nachweis erzeugt werden. Die Hub-Seite zeigt den Nachweis als ungültig, und die Ergebnisvorschau bleibt gesperrt.
+
+Die Einstellung wurde nicht verändert. Sie ist eine Sicherheitsmaßnahme des Hosts. Eine Freigabe bräuchte eine bewusste Entscheidung, ein eigenes AppArmor-Profil oder einen anderen, getesteten Ausführungsweg. Ein stilles Abschalten der Schutzmaßnahme wäre kein akzeptabler Ersatz.
 
 ## Warum Benchmark-Läufe gesperrt bleiben
 

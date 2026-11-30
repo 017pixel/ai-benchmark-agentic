@@ -13,7 +13,7 @@ scripts/install-hub-service.sh
 curl -fsS "http://$(tailscale ip -4 | head -1):4310/healthz"
 ```
 
-`isolation probe` muss auf jedem Server einmal laufen. Der Nachweis ist hostgebunden und wird nicht über Git geteilt.
+`isolation probe` muss auf jedem Server einmal laufen. Der Nachweis ist hostgebunden und wird nicht über Git geteilt. Auf dem 3070 blockiert AppArmor unprivilegierte User-Namespaces; dort bleibt die Vorschau gesperrt. Die Einstellung nicht ohne ausdrückliche Entscheidung ändern.
 
 Der Installer:
 

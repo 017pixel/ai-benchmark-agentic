@@ -56,6 +56,8 @@ Voraussetzungen:
 - `result/dist/index.html` oder `result/index.html`
 - Lauf mit importiertem Ergebnis
 
+Auf dem 3070 fehlt der Nachweis, weil AppArmor unprivilegierte User-Namespaces blockiert. Dort bleibt der Button gesperrt. Das ist kein Fehler des Laufs.
+
 Ablauf:
 
 1. Der Hub prüft den Nachweis und das Ergebnis.

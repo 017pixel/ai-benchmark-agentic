@@ -27,11 +27,11 @@ node bin/bench.mjs isolation probe
 
 | Prüfung | 3060 | 3070 |
 |---|---|---|
-| `npm test` | 27 bestanden | wird beim Sync geprüft |
-| `bench isolation probe` | bestanden | wird beim Sync geprüft |
-| Sandbox-Nachweis | gültig bis 30.12.2026 | offen |
-| Hub-Health | geprüft | offen |
-| Vorschau Start/Stop | geprüft | offen |
+| `npm test` | 27 bestanden | 25 bestanden, 2 Sandbox-Tests übersprungen |
+| `bench isolation probe` | bestanden | nicht möglich, AppArmor blockiert User-Namespaces |
+| Sandbox-Nachweis | gültig bis 30.12.2026 | kein Nachweis |
+| Hub-Health | geprüft | geprüft |
+| Vorschau Start/Stop | geprüft | gesperrt, kein Nachweis |
 
 Die Sandbox-Tests werden übersprungen, wenn `unshare` oder User-Namespaces auf der Maschine nicht funktionieren. Das ist eine ehrliche Teilprüfung, kein bestandener Nachweis.
 

@@ -9,7 +9,7 @@ Chatgesteuerte Benchmark-Umgebung für Coding-Modelle. Ein Coordinator bereitet 
 | Aufgaben und Snapshots | vorhanden, Prompts unverändert |
 | Laufverwaltung | vorhanden, getrennte Arbeitsordner und IDs |
 | Bewertung und Feedback | vorhanden, getrennt und mit Verlauf |
-| Sandbox für erzeugten Code | nachgewiesen auf 3060, Prüfung auf 3070 folgt beim Sync |
+| Sandbox für erzeugten Code | 3060 nachgewiesen; auf 3070 durch AppArmor blockiert |
 | Hub im Tailnet | vorhanden, Port 4310 |
 | Statische Ergebnisvorschau | vorhanden, eigene Origin mit CSP |
 | Benchmark-Ausführung | gesperrt, Modell-Isolation nicht nachgewiesen |
