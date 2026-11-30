@@ -2,6 +2,17 @@
 
 Alle relevanten Änderungen werden als Stichpunkte dokumentiert. Keine Code-Anzeigen!
 
+## [0.2.1] - 2026-11-30
+
+### Erstellt
+- Aufgaben-Auszug im Lauf-Snapshot für die Ergebnisübersicht
+
+### Verändert
+- Hub-Übersicht als dichtes Ergebnisraster statt Präsentationsseite
+- Laufdetail als zweispaltiger Inspektor mit Modell- und Umgebungsdaten
+- Filter auf kleinen Bildschirmen einklappbar
+- Abstände, Kontraste, Typografie und Kartenraster an die Design-Regeln angepasst
+
 ## [0.2.0] - 2026-11-30
 
 ### Erstellt

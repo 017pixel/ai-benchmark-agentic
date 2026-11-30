@@ -96,6 +96,7 @@ function createRun(config, options) {
     task: {
       file: task.file,
       title: task.title,
+      excerpt: task.excerpt,
       sha256: task.sha256,
       bytes: task.bytes,
       snapshot: 'task.md',
@@ -343,6 +344,7 @@ export function summaryOf(run) {
     task: {
       file: run.task?.file,
       title: run.task?.title,
+      excerpt: run.task?.excerpt || '',
       sha256: run.task?.sha256,
     },
     model: {

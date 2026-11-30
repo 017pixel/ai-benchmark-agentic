@@ -24,10 +24,22 @@ export function readTask(root, fileOrName) {
   return {
     file: name,
     title: titleOf(text, name),
+    excerpt: excerptOf(text),
     sha256: sha256(bytes),
     bytes: bytes.length,
     text,
   };
+}
+
+function excerptOf(text, length = 220) {
+  const plain = String(text || '')
+    .replace(/^#{1,6}\s+.*$/gm, ' ')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/[*_`>#]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (plain.length <= length) return plain;
+  return `${plain.slice(0, length).replace(/\s+\S*$/, '')}…`;
 }
 
 function titleOf(text, fileName) {

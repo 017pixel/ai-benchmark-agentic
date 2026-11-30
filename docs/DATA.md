@@ -37,6 +37,7 @@ Schema-Version 1. Pflichtfelder:
   "task": {
     "file": "pixel-portraits.md",
     "title": "Pixelporträts",
+    "excerpt": "Erstelle eine im Browser ausführbare Anwendung …",
     "sha256": "…",
     "bytes": 505,
     "snapshot": "task.md"

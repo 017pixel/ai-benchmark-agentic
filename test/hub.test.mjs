@@ -37,11 +37,13 @@ test('Hub liefert Übersicht, Detail und Health', async () => {
   const overview = await fetch(`${base}/`).then((response) => response.text());
   assert.match(overview, /Benchmark/);
   assert.match(overview, /Ausführung gesperrt/);
+  assert.match(overview, /result-card/);
+  assert.match(overview, /card-excerpt/);
   assert.match(overview, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(overview, /<img src=x/);
   const detail = await fetch(`${base}/runs/${run.id}`).then((response) => response.text());
   assert.match(detail, /Pixelporträts|Titel/);
-  assert.match(detail, /Ausführung gesperrt/);
+  assert.match(detail, /Nicht gestartet/);
   const isolation = await fetch(`${base}/isolation`).then((response) => response.text());
   assert.match(isolation, /T3-Delegation/);
   assert.match(isolation, /nicht isoliert/);

@@ -1,6 +1,6 @@
 {
   "name": "ai-benchmark-agentic",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Chatgesteuerter Coordinator, abgeschottete Laufverwaltung und Tailscale-Hub für Coding-Benchmarks.",
   "type": "module",

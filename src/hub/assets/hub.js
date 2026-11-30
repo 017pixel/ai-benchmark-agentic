@@ -1,4 +1,11 @@
 (() => {
+  const drawer = document.querySelector('.filter-drawer');
+  if (drawer && window.matchMedia('(max-width: 680px)').matches) {
+    const params = new URLSearchParams(window.location.search);
+    const active = ['task', 'model', 'status'].some((key) => params.get(key));
+    if (!active) drawer.open = false;
+  }
+
   const token = document.querySelector('meta[name="bench-token"]')?.content || '';
   const start = document.getElementById('preview-start');
   const stop = document.getElementById('preview-stop');

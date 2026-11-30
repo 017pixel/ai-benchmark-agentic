@@ -37,8 +37,10 @@ curl -fsS "http://$(tailscale ip -4 | head -1):4310/healthz"
 
 ## Oberfläche
 
-- Übersicht mit echten Zählern, Filtern nach Aufgabe, Modell und Status.
-- Laufdetail mit Aufgabe, Ergebnis, Befunden, Bewertungen, Metadaten und Veröffentlichungsstatus.
+- Ergebnisraster mit Karten, echten Zählern und Filtern nach Aufgabe, Modell und Status.
+- Jede Karte zeigt Aufgabe, Auszug, Modell, Reasoning, Datum, Status und Note als Score-Kante.
+- Laufdetail als zweispaltiger Inspektor mit Aufgabe, Ergebnis, Befunden, Bewertungen, Modell- und Umgebungsdaten.
+- Filter liegen auf kleinen Bildschirmen in einem einklappbaren Bereich, damit das Raster zuerst sichtbar ist.
 - Isolation-Seite mit Sandbox-Nachweis, T3-Grenze und Prüfungen.
 - Keine Bearbeitung von Konfiguration oder Bewertung im Hub. Das bleibt im T3-Chat.
 - Keine sichtbaren Scrollbars. Mausrad, Trackpad, Finger und Tastatur funktionieren.

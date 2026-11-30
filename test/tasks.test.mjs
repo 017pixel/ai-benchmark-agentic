@@ -15,6 +15,8 @@ test('Aufgaben werden ohne Pflicht-Metadaten gelesen', () => {
   assert.equal(task.title, 'Pixelporträts');
   assert.equal(task.sha256.length, 64);
   assert.match(task.text, /256 × 256/);
+  assert.match(task.excerpt, /Erstelle eine im Browser ausführbare Anwendung/);
+  assert.doesNotMatch(task.excerpt, /^Pixelporträts/);
 });
 
 test('generische Überschriften fallen auf den Dateinamen zurück', () => {

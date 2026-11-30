@@ -148,6 +148,18 @@ function statusChip(status) {
   return `<span class="chip ${entry.className}"><span class="chip-mark" aria-hidden="true"></span>${entry.label}</span>`;
 }
 
+function statusLine(status) {
+  const entry = STATUS[status] || STATUS.prepared;
+  return `<span class="status-line ${entry.className}"><span class="status-mark" aria-hidden="true"></span>${entry.label}</span>`;
+}
+
+function day(iso) {
+  if (!iso) return 'unbekannt';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'unbekannt';
+  return new Intl.DateTimeFormat('de-DE', { dateStyle: 'short' }).format(date);
+}
+
 function scoreBlock(label, score, text) {
   const value = score === null || score === undefined ? null : Number(score);
   return `<section class="score-card">
@@ -168,21 +180,34 @@ function modelName(run) {
   return run.model?.label || run.model?.model || 'Modell unbekannt';
 }
 
-function runListRow(run, index) {
-  const score = run.evaluation?.coordinator?.score ?? run.evaluation?.personal?.score ?? null;
+function runCard(run, index) {
+  const coordinator = run.evaluation?.coordinator?.score;
+  const personal = run.evaluation?.personal?.score;
+  const score = coordinator ?? personal ?? null;
   const locked = run.status === 'prepared' && run.isolation?.benchmark?.status !== 'proven';
   const local = run._local && !run._published;
-  return `<a class="run-row" href="/runs/${encodeURIComponent(run.id)}">
-    <span class="run-index">${String(index + 1).padStart(2, '0')}</span>
-    <span class="run-body">
-      <span class="run-title">${escapeHtml(run.task?.title || 'Ohne Titel')}</span>
-      <span class="run-meta">${escapeHtml(modelName(run))} · ${escapeHtml(run.model?.provider || 'Provider unbekannt')} · ${escapeHtml(reasoningText(run.model?.reasoning))}</span>
+  const scoreHtml = locked
+    ? '<span class="card-score is-locked">gesperrt</span>'
+    : score === null
+      ? `<span class="card-score is-open">${['failed', 'cancelled'].includes(run.status) ? '—' : 'offen'}</span>`
+      : `<span class="card-score">${score}<small>/100</small></span>`;
+  return `<a class="result-card" href="/runs/${encodeURIComponent(run.id)}" style="--score:${score ?? 0}">
+    <span class="card-top">
+      <span class="card-status ${STATUS[run.status]?.className || 'is-prepared'}">${statusLine(run.status)}</span>
+      <span class="card-index">${String(index + 1).padStart(2, '0')}</span>
     </span>
-    <span class="run-side">
-      <span class="run-date">${escapeHtml(formatDate(run.createdAt))}</span>
-      <span class="run-badges">${statusChip(run.status)}${locked ? '<span class="chip is-locked">gesperrt</span>' : ''}${local ? '<span class="chip is-local">lokal</span>' : ''}</span>
+    <span class="card-title">${escapeHtml(run.task?.title || 'Ohne Titel')}</span>
+    <span class="card-excerpt">${escapeHtml(run.task?.excerpt || '')}</span>
+    <span class="card-meta">
+      <span class="card-model">${escapeHtml(modelName(run))}</span>
+      <span class="card-reasoning">${escapeHtml(reasoningText(run.model?.reasoning))}</span>
     </span>
-    <span class="run-score">${score === null ? '<span class="muted">–</span>' : `${score}<small>/100</small>`}</span>
+    <span class="card-bottom">
+      <span class="card-date">${escapeHtml(day(run.createdAt))}</span>
+      ${local ? '<span class="card-local">lokal</span>' : ''}
+      ${scoreHtml}
+    </span>
+    <span class="card-meter" aria-hidden="true"><span></span></span>
   </a>`;
 }
 
@@ -201,38 +226,42 @@ export function renderOverview({ runs, tasks, query, token, version }) {
     return true;
   });
   const models = unique(runs.map((run) => `${run.model?.provider}/${run.model?.model}`));
-  const stats = [
-    ['Läufe', String(runs.length)],
-    ['Aufgaben', String(tasks.length)],
-    ['Modelle', String(models.length)],
-  ];
-  const locked = true;
   const body = `
-  <section class="intro">
+  <header class="board-head">
     <div>
-      <p class="kicker">Übersicht</p>
-      <h1>Jeder Lauf zählt einzeln.</h1>
-      <p class="lede">Aufgaben, Modelle und Bewertungen an einem Ort. Gestartet und bewertet wird im T3-Chat.</p>
+      <h1>Läufe</h1>
     </div>
-    <dl class="stats">${stats.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-  </section>
-  ${locked ? `<div class="callout">
-    <div><p class="kicker">Ausführung gesperrt</p><p>Benchmark-Läufe starten erst nach einem Nachweis der Modell-Isolation. Der Sandbox-Nachweis deckt nur erzeugten Code ab.</p></div>
-    <a href="/isolation">Status prüfen</a>
-  </div>` : ''}
-  ${runs.length ? `<form class="filters" method="get" action="/" aria-label="Läufe filtern">
-    <label>Aufgabe<select name="task"><option value="">Alle</option>${tasks.map((task) => `<option value="${escapeHtml(task.file)}"${task.file === taskFilter ? ' selected' : ''}>${escapeHtml(task.title)}</option>`).join('')}</select></label>
-    <label>Modell<select name="model"><option value="">Alle</option>${models.map((model) => `<option value="${escapeHtml(model)}"${model === modelFilter ? ' selected' : ''}>${escapeHtml(model)}</option>`).join('')}</select></label>
-    <label>Status<select name="status"><option value="">Alle</option>${Object.entries(STATUS).map(([value, entry]) => `<option value="${value}"${value === statusFilter ? ' selected' : ''}>${entry.label}</option>`).join('')}</select></label>
+    <p class="board-count">
+      <span><strong>${runs.length}</strong> ${runs.length === 1 ? 'Lauf' : 'Läufe'}</span>
+      <span><strong>${tasks.length}</strong> ${tasks.length === 1 ? 'Aufgabe' : 'Aufgaben'}</span>
+      <span><strong>${models.length}</strong> ${models.length === 1 ? 'Modell' : 'Modelle'}</span>
+    </p>
+  </header>
+  <div class="lock-strip">
+    <span class="lock-title">Ausführung gesperrt</span>
+    <span class="lock-copy">Modell-Isolation nicht nachgewiesen. Der Sandbox-Nachweis gilt nur für erzeugten Code.</span>
+    <a href="/isolation">Status</a>
+  </div>
+  ${runs.length ? `<details class="filter-drawer" open>
+    <summary><span>Filter</span><span class="filter-state">${[taskFilter, modelFilter, statusFilter].filter(Boolean).length ? `${[taskFilter, modelFilter, statusFilter].filter(Boolean).length} aktiv` : ''}</span></summary>
+    <form class="filter-bar" method="get" action="/" aria-label="Läufe filtern">
+    <label><span>Aufgabe</span><select name="task"><option value="">Alle</option>${tasks.map((task) => `<option value="${escapeHtml(task.file)}"${task.file === taskFilter ? ' selected' : ''}>${escapeHtml(task.title)}</option>`).join('')}</select></label>
+    <label><span>Modell</span><select name="model"><option value="">Alle</option>${models.map((model) => `<option value="${escapeHtml(model)}"${model === modelFilter ? ' selected' : ''}>${escapeHtml(model)}</option>`).join('')}</select></label>
+    <label><span>Status</span><select name="status"><option value="">Alle</option>${Object.entries(STATUS).map(([value, entry]) => `<option value="${value}"${value === statusFilter ? ' selected' : ''}>${entry.label}</option>`).join('')}</select></label>
     <button class="button primary" type="submit">Filtern</button>
-    ${taskFilter || modelFilter || statusFilter ? '<a class="text-link" href="/">Zurücksetzen</a>' : ''}
-  </form>` : ''}
-  ${filtered.length ? `<div class="run-list">${filtered.map(runListRow).join('')}</div>` : runs.length ? `
-    <div class="empty"><p class="kicker">Kein Treffer</p><h2>Die Filter passen auf keinen Lauf.</h2><p><a class="text-link" href="/">Alle Läufe zeigen</a></p></div>` : `
+    ${taskFilter || modelFilter || statusFilter ? '<a class="filter-reset" href="/">Zurücksetzen</a>' : ''}
+    </form>
+  </details>` : ''}
+  ${filtered.length ? `<section class="result-grid" aria-label="Ergebnisse">${filtered.map(runCard).join('')}</section>` : runs.length ? `
+    <div class="empty">
+      <p class="kicker">Kein Treffer</p>
+      <p class="empty-title">Kein Lauf passt zu diesen Filtern.</p>
+      <p><a class="text-link" href="/">Alle Läufe zeigen</a></p>
+    </div>` : `
     <div class="empty">
       <p class="kicker">Noch keine Läufe</p>
-      <h2>Der Coordinator ist eingerichtet. Die Ausführung wartet auf den Isolationsnachweis.</h2>
-      <p>Aufgaben liegen als Markdown in <code>prompts/</code>. Ein Lauf wird im T3-Chat vorbereitet, geprüft und erst nach Freigabe gestartet.</p>
+      <p class="empty-title">Ergebnisse erscheinen hier, sobald ein Lauf vorbereitet und ein Ergebnis importiert wurde.</p>
+      <p>Der Coordinator läuft im T3-Chat. Aufgaben liegen als Markdown in <code>prompts/</code>.</p>
       <pre class="code"><code>bench tasks
 bench prepare --task GTA_Clon_Benchmark.md \\
   --provider opencode --model opencode-go/deepseek-v4.1-flash \\
@@ -240,7 +269,7 @@ bench prepare --task GTA_Clon_Benchmark.md \\
       <p><a class="text-link" href="/isolation">Isolationsstatus ansehen</a></p>
     </div>`}
   `;
-  return layout({ title: 'Übersicht', body, active: 'runs', token, version });
+  return layout({ title: 'Läufe', body, active: 'runs', token, version });
 }
 
 export function renderRun({ run, preview, proof, token, version }) {
@@ -256,59 +285,79 @@ export function renderRun({ run, preview, proof, token, version }) {
   const unknowns = Array.isArray(run.execution?.unknowns) ? run.execution.unknowns : [];
   const body = `
   <a class="back" href="/">← Alle Läufe</a>
-  <header class="run-head">
-    <p class="kicker">${escapeHtml(run.id)}</p>
-    <h1>${escapeHtml(run.task?.title || 'Ohne Titel')}</h1>
-    <p class="run-sub">${escapeHtml(modelName(run))} · ${escapeHtml(run.model?.provider || 'Provider unbekannt')} · ${escapeHtml(reasoningText(run.model?.reasoning))} · Wiederholung ${run.repetition?.index || 1} von ${run.repetition?.total || 1}</p>
-    <div class="run-tags">${statusChip(run.status)}${locked && run.status === 'prepared' ? '<span class="chip is-locked">Ausführung gesperrt</span>' : ''}${run._local && !run._published ? '<span class="chip is-local">nur lokal</span>' : ''}</div>
+  <header class="detail-head">
+    <div class="detail-title">
+      <p class="kicker">Lauf · ${escapeHtml(run.id)}</p>
+      <h1>${escapeHtml(run.task?.title || 'Ohne Titel')}</h1>
+      <p class="run-sub">${escapeHtml(modelName(run))} · ${escapeHtml(run.model?.provider || 'Provider unbekannt')} · ${escapeHtml(reasoningText(run.model?.reasoning))} · Wiederholung ${run.repetition?.index || 1} von ${run.repetition?.total || 1}</p>
+    </div>
+    <div class="detail-status">${statusChip(run.status)}${run._local && !run._published ? '<span class="chip is-local">nur lokal</span>' : ''}</div>
   </header>
-  ${locked && run.status === 'prepared' ? `<div class="callout compact"><div><p class="kicker">Nicht gestartet</p><p>Für diesen Lauf ist keine Modell-Isolation nachgewiesen. Es wurden keine Modellaufrufe ausgeführt.</p></div><a href="/isolation">Nachweis</a></div>` : ''}
-  <section class="actions" aria-label="Ergebnis">
-    <button class="button primary" id="preview-start" data-run="${runId}" ${canPreview ? '' : 'disabled'}>${hasStatic && !proofValid ? 'Vorschau gesperrt' : 'Ergebnis öffnen'}</button>
-    <button class="button" id="preview-stop" data-run="${runId}" hidden>Stoppen</button>
-    <span class="action-state" id="preview-state" data-state="${escapeHtml(preview?.state || 'stopped')}">${preview?.state === 'running' ? 'Vorschau läuft' : canPreview ? 'Bereit' : hasStatic ? 'Vorschau gesperrt' : 'Keine statische Vorschau'}</span>
-  </section>
-  ${!hasStatic ? '<p class="hint">Vorschau nur für statische Builds mit <code>index.html</code>. Dynamische Dev-Server sind in dieser Version nicht freigeschaltet.</p>' : ''}
-  ${hasStatic && !proofValid ? '<p class="hint">Vorschau gesperrt: Der Sandbox-Nachweis auf diesem Server fehlt oder ist abgelaufen. <a class="text-link" href="/isolation">Status prüfen</a>.</p>' : ''}
-  <div class="scores">
-    ${scoreBlock('Coordinator', coordinator.score ?? null, coordinator.rationale)}
-    ${scoreBlock('Persönlich', personal.score ?? null, personal.feedback)}
+  ${locked && run.status === 'prepared' ? `<div class="lock-strip compact"><span class="lock-title">Nicht gestartet</span><span class="lock-copy">Für diesen Lauf ist keine Modell-Isolation nachgewiesen. Es wurden keine Modellaufrufe ausgeführt.</span><a href="/isolation">Nachweis</a></div>` : ''}
+  <div class="detail-grid">
+    <div class="detail-main">
+      ${hasStatic ? `<section class="actions" aria-label="Ergebnis">
+        <button class="button primary" id="preview-start" data-run="${runId}" ${canPreview ? '' : 'disabled'}>${proofValid ? 'Ergebnis öffnen' : 'Vorschau gesperrt'}</button>
+        <button class="button" id="preview-stop" data-run="${runId}" hidden>Stoppen</button>
+        <span class="action-state" id="preview-state" data-state="${escapeHtml(preview?.state || 'stopped')}">${preview?.state === 'running' ? 'Vorschau läuft' : canPreview ? 'Bereit' : 'Vorschau gesperrt'}</span>
+      </section>` : ''}
+      ${!hasStatic ? '<p class="hint">Keine Ergebnisvorschau. Vorschau nur für statische Builds mit <code>index.html</code>; dynamische Dev-Server sind nicht freigeschaltet.</p>' : ''}
+      ${hasStatic && !proofValid ? '<p class="hint">Vorschau gesperrt: Der Sandbox-Nachweis auf diesem Server fehlt oder ist abgelaufen. <a class="text-link" href="/isolation">Status prüfen</a>.</p>' : ''}
+      <div class="scores">
+        ${scoreBlock('Coordinator', coordinator.score ?? null, coordinator.rationale)}
+        ${scoreBlock('Persönlich', personal.score ?? null, personal.feedback)}
+      </div>
+      <section class="panel">
+        <div class="panel-head"><h2>Ergebnis</h2><span class="panel-meta">${run.result?.available ? `${formatBytes(run.result.bytes)} · ${run.result.files} ${run.result.files === 1 ? 'Datei' : 'Dateien'}` : 'nicht importiert'}</span></div>
+        ${run.execution?.summary ? `<p class="prose">${escapeHtml(run.execution.summary)}</p>` : '<p class="muted">Noch keine Zusammenfassung. Ein Ergebnis wird mit <code>bench import</code> übernommen.</p>'}
+        ${run.execution?.startInstructions ? `<h3>Start</h3><pre class="code"><code>${escapeHtml(run.execution.startInstructions)}</code></pre>` : ''}
+        ${Array.isArray(run.execution?.errors) && run.execution.errors.length ? `<h3>Fehler</h3><ul class="plain-list">${run.execution.errors.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : ''}
+        ${unknowns.length ? `<h3>Unbekannt</h3><ul class="plain-list">${unknowns.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : ''}
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Befunde</h2><span class="panel-meta">${findings.length + violations.length} ${findings.length + violations.length === 1 ? 'Eintrag' : 'Einträge'}</span></div>
+        ${findings.length ? `<ul class="plain-list">${findings.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : '<p class="muted">Keine belegten Befunde festgehalten.</p>'}
+        ${violations.length ? `<h3>Regelverstöße</h3><ul class="plain-list is-warning">${violations.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : ''}
+      </section>
+      <section class="panel">
+        <details>
+          <summary><span>Aufgabe</span><span class="panel-meta">${escapeHtml(run.task?.file || '')} · ${escapeHtml(run.task?.sha256?.slice(0, 12) || '')}</span></summary>
+          <div class="task-body">${renderMarkdown(run.taskText || '')}</div>
+        </details>
+      </section>
+    </div>
+    <aside class="detail-side">
+      <section class="panel">
+        <div class="panel-head"><h2>Modell</h2></div>
+        <dl class="meta-grid">
+          <div><dt>Provider</dt><dd>${escapeHtml(run.model?.provider || 'unbekannt')}</dd></div>
+          <div><dt>Modell</dt><dd>${escapeHtml(run.model?.model || 'unbekannt')}</dd></div>
+          <div><dt>Harness</dt><dd>${escapeHtml(run.model?.harness || 'unbekannt')}</dd></div>
+          <div><dt>Reasoning</dt><dd>${escapeHtml(reasoningText(run.model?.reasoning))}</dd></div>
+          <div><dt>Runtime</dt><dd>${escapeHtml(run.model?.runtimeMode || 'unbekannt')}</dd></div>
+          <div><dt>Werkzeuge</dt><dd>${run.model?.allowedTools?.length ? escapeHtml(run.model.allowedTools.join(', ')) : 'nicht festgelegt'}</dd></div>
+          <div><dt>Netzwerk</dt><dd>${escapeHtml(run.model?.network || 'unbekannt')}</dd></div>
+          <div><dt>Verifikation</dt><dd>${escapeHtml(run.model?.verification?.status || 'unbekannt')}</dd></div>
+        </dl>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Umgebung</h2></div>
+        <dl class="meta-grid">
+          <div><dt>Server</dt><dd>${escapeHtml(run.environment?.server || 'unbekannt')}</dd></div>
+          <div><dt>Erstellt</dt><dd>${escapeHtml(formatDate(run.createdAt))}</dd></div>
+          <div><dt>Commit</dt><dd><code>${escapeHtml(run.environment?.repoCommit?.slice(0, 12) || 'unbekannt')}</code></dd></div>
+          <div><dt>Veröffentlichung</dt><dd>${run.publication?.published ? `veröffentlicht · ${escapeHtml(run.publication.manifestSha256?.slice(0, 12) || '')}` : 'nur lokal'}</dd></div>
+        </dl>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Isolation</h2></div>
+        <dl class="meta-grid">
+          <div><dt>Benchmark</dt><dd>${escapeHtml(run.isolation?.benchmark?.status || 'unproven')}</dd></div>
+          <div><dt>Ausführung</dt><dd>${escapeHtml(run.isolation?.execution?.status || 'not-run')}</dd></div>
+        </dl>
+      </section>
+    </aside>
   </div>
-  <section class="panel">
-    <div class="panel-head"><h2>Ergebnis</h2><span class="panel-meta">${run.result?.available ? `${formatBytes(run.result.bytes)} · ${run.result.files} ${run.result.files === 1 ? 'Datei' : 'Dateien'}` : 'nicht importiert'}</span></div>
-    ${run.execution?.summary ? `<p class="prose">${escapeHtml(run.execution.summary)}</p>` : '<p class="muted">Noch keine Zusammenfassung. Ein Ergebnis wird mit <code>bench import</code> übernommen.</p>'}
-    ${run.execution?.startInstructions ? `<h3>Start</h3><pre class="code"><code>${escapeHtml(run.execution.startInstructions)}</code></pre>` : ''}
-    ${Array.isArray(run.execution?.errors) && run.execution.errors.length ? `<h3>Fehler</h3><ul class="plain-list">${run.execution.errors.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : ''}
-    ${unknowns.length ? `<h3>Unbekannt</h3><ul class="plain-list">${unknowns.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : ''}
-  </section>
-  <section class="panel">
-    <div class="panel-head"><h2>Befunde</h2><span class="panel-meta">${findings.length + violations.length} Einträge</span></div>
-    ${findings.length ? `<ul class="plain-list">${findings.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : '<p class="muted">Keine belegten Befunde festgehalten.</p>'}
-    ${violations.length ? `<h3>Regelverstöße</h3><ul class="plain-list is-warning">${violations.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : ''}
-  </section>
-  <section class="panel">
-    <details>
-      <summary><span>Aufgabe</span><span class="panel-meta">${escapeHtml(run.task?.file || '')} · ${escapeHtml(run.task?.sha256?.slice(0, 12) || '')}</span></summary>
-      <div class="task-body">${renderMarkdown(run.taskText || '')}</div>
-    </details>
-  </section>
-  <section class="panel">
-    <div class="panel-head"><h2>Rahmenbedingungen</h2></div>
-    <dl class="meta-grid">
-      <div><dt>Provider</dt><dd>${escapeHtml(run.model?.provider || 'unbekannt')}</dd></div>
-      <div><dt>Modell</dt><dd>${escapeHtml(run.model?.model || 'unbekannt')}</dd></div>
-      <div><dt>Harness</dt><dd>${escapeHtml(run.model?.harness || 'unbekannt')}</dd></div>
-      <div><dt>Reasoning</dt><dd>${escapeHtml(reasoningText(run.model?.reasoning))}</dd></div>
-      <div><dt>Runtime</dt><dd>${escapeHtml(run.model?.runtimeMode || 'unbekannt')}</dd></div>
-      <div><dt>Werkzeuge</dt><dd>${run.model?.allowedTools?.length ? escapeHtml(run.model.allowedTools.join(', ')) : 'nicht festgelegt'}</dd></div>
-      <div><dt>Netzwerk</dt><dd>${escapeHtml(run.model?.network || 'unbekannt')}</dd></div>
-      <div><dt>Verifikation</dt><dd>${escapeHtml(run.model?.verification?.status || 'unbekannt')}</dd></div>
-      <div><dt>Server</dt><dd>${escapeHtml(run.environment?.server || 'unbekannt')}</dd></div>
-      <div><dt>Erstellt</dt><dd>${escapeHtml(formatDate(run.createdAt))}</dd></div>
-      <div><dt>Commit</dt><dd><code>${escapeHtml(run.environment?.repoCommit?.slice(0, 12) || 'unbekannt')}</code></dd></div>
-      <div><dt>Veröffentlichung</dt><dd>${run.publication?.published ? `veröffentlicht · ${escapeHtml(run.publication.manifestSha256?.slice(0, 12) || '')}` : 'nur lokal'}</dd></div>
-    </dl>
-  </section>
   `;
   return layout({ title: run.task?.title || run.id, body, active: 'runs', token, version });
 }
@@ -316,16 +365,20 @@ export function renderRun({ run, preview, proof, token, version }) {
 export function renderIsolation({ proof, capabilities, t3, token, version }) {
   const checks = proof?.checks || [];
   const body = `
-  <section class="intro">
+  <header class="board-head">
     <div>
-      <p class="kicker">Isolation</p>
-      <h1>Zwei Grenzen. Nur eine ist nachgewiesen.</h1>
-      <p class="lede">Erzeugter Code läuft in einer OS-Sandbox. Der Modellprozess der T3-Delegation läuft dort nicht.</p>
+      <h1>Isolation</h1>
     </div>
-  </section>
-  <div class="callout">
-    <div><p class="kicker">Benchmark-Läufe gesperrt</p><p>Solange der Modellprozess Host-Dateien, Netzwerk und andere Läufe erreichen kann, werden keine Läufe gestartet. Ein Worktree ist keine Sicherheitsgrenze.</p></div>
+    <p class="board-count">
+      <span><strong>Code</strong> ${proof?.valid ? 'nachgewiesen' : 'nicht nachgewiesen'}</span>
+      <span><strong>Modell</strong> nicht isoliert</span>
+    </p>
+  </header>
+  <div class="lock-strip">
+    <span class="lock-title">Benchmark-Läufe gesperrt</span>
+    <span class="lock-copy">Solange der Modellprozess Host-Dateien, Netzwerk und andere Läufe erreichen kann, werden keine Läufe gestartet. Ein Worktree ist keine Sicherheitsgrenze.</span>
   </div>
+  <div class="isolation-grid">
   <section class="panel">
     <div class="panel-head"><h2>Sandbox für erzeugten Code</h2><span class="chip ${proof?.valid ? 'is-completed' : 'is-failed'}">${proof?.valid ? 'nachgewiesen' : 'nicht nachgewiesen'}</span></div>
     ${proof?.valid ? `
@@ -338,7 +391,10 @@ export function renderIsolation({ proof, capabilities, t3, token, version }) {
         <div><dt>CPU</dt><dd>${escapeHtml(String(proof.limits?.cpuPercent || '–'))} %</dd></div>
         <div><dt>Skript</dt><dd><code>${escapeHtml(proof.scriptSha256?.slice(0, 16) || '')}</code></dd></div>
       </dl>
-      <div class="check-list">${checks.map((check) => `<div class="check ${check.pass ? 'is-pass' : 'is-fail'}"><span class="check-mark" aria-hidden="true">${check.pass ? '✓' : '×'}</span><span>${escapeHtml(check.label)}</span><span class="check-detail">${escapeHtml(typeof check.detail === 'string' ? check.detail : JSON.stringify(check.detail ?? ''))}</span></div>`).join('')}</div>
+      <div class="check-list">${checks.map((check) => {
+        const detail = typeof check.detail === 'string' ? check.detail : JSON.stringify(check.detail ?? '');
+        return `<div class="check ${check.pass ? 'is-pass' : 'is-fail'}"><span class="check-mark" aria-hidden="true">${check.pass ? '✓' : '×'}</span><span>${escapeHtml(check.label)}</span><span class="check-detail" title="${escapeHtml(detail)}">${escapeHtml(detail)}</span></div>`;
+      }).join('')}</div>
     ` : `
       <p class="muted">Kein gültiger Nachweis auf diesem Server. Die Vorschau bleibt gesperrt.</p>
       ${proof?.failure?.message ? `<p class="prose">${escapeHtml(proof.failure.message)}</p>` : ''}
@@ -347,6 +403,7 @@ export function renderIsolation({ proof, capabilities, t3, token, version }) {
       ${proof?.reasons?.length ? `<ul class="plain-list is-warning">${proof.reasons.map((reason) => `<li>${escapeHtml(reason)}</li>`).join('')}</ul>` : ''}
     `}
   </section>
+  <aside class="isolation-side">
   <section class="panel">
     <div class="panel-head"><h2>T3-Delegation</h2><span class="chip is-failed">nicht isoliert</span></div>
     <dl class="meta-grid">
@@ -366,6 +423,8 @@ export function renderIsolation({ proof, capabilities, t3, token, version }) {
       <div><dt>Werkzeuge</dt><dd>${escapeHtml(capabilities.unshare ? 'unshare' : 'unshare fehlt')} · ${escapeHtml(capabilities.systemdRun ? 'systemd-run' : 'systemd-run fehlt')}</dd></div>
     </dl>
   </section>
+  </aside>
+  </div>
   `;
   return layout({ title: 'Isolation', body, active: 'isolation', token, version });
 }
