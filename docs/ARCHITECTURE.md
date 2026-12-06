@@ -74,4 +74,4 @@ Die Arbeitsregeln sind bewusst nur eine Anweisung. Es gibt keine Namespaces, kei
 - Server-gerendertes HTML. Kein Client-Framework, keine externe Schrift, keine externen Assets. Der Hub funktioniert ohne Build.
 - Statische Vorschau statt Dev-Server. Ein Dev-Server würde `npm install` und damit Netzwerk und Abhängigkeiten brauchen.
 - Ein Hub pro Server, Datenabgleich über Git. Kein gemeinsamer Schreibzugriff, keine stillen Überschreibungen.
-- Der Hub ist lesend. Aktionen im Hub sind auf Start/Stop der lokalen Vorschau begrenzt.
+- Der Hub zeigt die Laufdaten an, speichert persönliche Bewertungen mit Verlauf und verwaltet Start und Stop der lokalen Vorschau.

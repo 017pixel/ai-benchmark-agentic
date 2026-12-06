@@ -2,6 +2,22 @@
 
 Alle relevanten Änderungen werden als Stichpunkte dokumentiert. Keine Code-Anzeigen!
 
+## [0.5.0] - 2026-12-06
+
+### Erstellt
+- Persönliche Punkte und Begründung direkt im Lauf speichern und später ändern.
+
+### Verändert
+- Die Übersicht heißt BBench. Die Filter verwenden eigene aufklappbare Auswahllisten.
+- Der Coordinator bewertet sichtbare Mängel, fehlende Anforderungen und belegte Regelverstöße strenger.
+
+## [0.4.0] - 2026-12-06
+
+### Verändert
+- Aufklappbare Laufliste, gruppiert nach Modell, Benchmark und Reasoning. Datum, Status und Bewertung stehen direkt in der Laufzeile.
+- Modell, Benchmark, Reasoning und Status lassen sich über ein gemeinsames Filterfenster einstellen.
+- Laufdetails zeigen Bewertungen als Balken und stellen Ergebnis und Befunde in den Vordergrund. Aufgabentext, Regelbelege und technische Details lassen sich aufklappen.
+
 ## [0.3.0] - 2026-11-30
 
 ### Erstellt

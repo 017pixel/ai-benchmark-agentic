@@ -1,12 +1,23 @@
 import { formatBytes, formatDate } from '../core/util.mjs';
 
 const STATUS = {
-  prepared: { label: 'vorbereitet', className: 'is-prepared' },
-  running: { label: 'läuft', className: 'is-running' },
-  completed: { label: 'abgeschlossen', className: 'is-completed' },
-  failed: { label: 'fehlgeschlagen', className: 'is-failed' },
-  cancelled: { label: 'abgebrochen', className: 'is-cancelled' },
+  prepared: 'Vorbereitet',
+  running: 'Läuft',
+  completed: 'Abgeschlossen',
+  failed: 'Fehlgeschlagen',
+  cancelled: 'Abgebrochen',
 };
+
+const RULE_STATUS = {
+  passed: 'Regeln eingehalten',
+  violated: 'Regelverstoß',
+  unclear: 'Regelprüfung unklar',
+  unchecked: 'Ungeprüft',
+};
+
+const RUN_FILTERS = ['model', 'task', 'reasoning', 'status'];
+const SHORT_DATE = new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+const LABEL_SORT = new Intl.Collator('de', { numeric: true });
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -107,7 +118,7 @@ export function renderMarkdown(markdown) {
   return html.join('\n');
 }
 
-function layout({ title, body, token = '', version = '' }) {
+function layout({ title, body, token = '', version = '', scripts = [] }) {
   return `<!doctype html>
 <html lang="de">
 <head>
@@ -115,247 +126,363 @@ function layout({ title, body, token = '', version = '' }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="bench-token" content="${escapeHtml(token)}">
-<title>${escapeHtml(title)} · Benchmark Agentic</title>
-<link rel="stylesheet" href="/assets/hub.css?v=${encodeURIComponent(version)}">
-<script src="/assets/hub.js?v=${encodeURIComponent(version)}" defer></script>
+<title>${title === 'BBench' ? title : `${escapeHtml(title)} · BBench`}</title>
+<link rel="stylesheet" href="/assets/hub-layout.css?v=${encodeURIComponent(version)}">
+${scripts.map((script) => `<script src="/assets/${script}?v=${encodeURIComponent(version)}" defer></script>`).join('\n')}
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt</a>
-<header class="top">
-  <a class="brand" href="/" aria-label="Übersicht">
-    <span class="brand-mark" aria-hidden="true">B</span>
-    <span class="brand-name">Benchmark <span>Agentic</span></span>
-  </a>
-  <nav class="nav" aria-label="Hauptnavigation">
-    <a href="/" aria-current="page">Läufe</a>
-  </nav>
-</header>
-<main id="main" class="main">
+<main id="main" class="main" tabindex="-1">
 ${body}
 </main>
-<footer class="foot">
-  <span>Lokale Daten in <code>.data/</code>, veröffentlicht in <code>results/</code>.</span>
-  <span>Tailnet · ${escapeHtml(version)}</span>
-</footer>
+<footer class="foot">Version ${escapeHtml(version)}</footer>
 </body>
 </html>`;
 }
 
-function statusChip(status) {
-  const entry = STATUS[status] || STATUS.prepared;
-  return `<span class="chip ${entry.className}"><span class="chip-mark" aria-hidden="true"></span>${entry.label}</span>`;
-}
-
 function statusLine(status) {
-  const entry = STATUS[status] || STATUS.prepared;
-  return `<span class="status-line ${entry.className}"><span class="status-mark" aria-hidden="true"></span>${entry.label}</span>`;
+  const label = Object.hasOwn(STATUS, status) ? STATUS[status] : 'Status unbekannt';
+  const tone = ['failed', 'running'].includes(status) ? ` is-${status}` : '';
+  return `<span class="run-status${tone}">${label}</span>`;
 }
 
-function day(iso) {
-  if (!iso) return 'unbekannt';
+function ruleStatus(status) {
+  const label = Object.hasOwn(RULE_STATUS, status) ? RULE_STATUS[status] : RULE_STATUS.unchecked;
+  const tone = ['violated', 'unclear'].includes(status) ? ' is-warning' : '';
+  return `<span class="rule-status${tone}">${label}</span>`;
+}
+
+function timestamp(iso, short = false) {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return 'unbekannt';
-  return new Intl.DateTimeFormat('de-DE', { dateStyle: 'short' }).format(date);
+  if (!iso || Number.isNaN(date.getTime())) return 'Datum unbekannt';
+  const label = short ? SHORT_DATE.format(date) : formatDate(iso);
+  return `<time datetime="${date.toISOString()}">${escapeHtml(label)}</time>`;
 }
 
-function scoreBlock(label, score, text) {
-  const value = score === null || score === undefined ? null : Number(score);
-  return `<section class="score-card">
-    <div class="score-head"><span>${escapeHtml(label)}</span>${value === null ? '<span class="score-empty">offen</span>' : ''}</div>
-    ${value === null ? `<p class="score-note">${escapeHtml(text || 'Noch keine Bewertung.')}</p>` : `
-      <div class="score-value"><span>${value}</span><span class="score-max">/100</span></div>
-      <div class="score-track" role="img" aria-label="${value} von 100"><span style="width:${value}%"></span></div>
-      <p class="score-note">${escapeHtml(text || '')}</p>`}
-  </section>`;
+function scoreValue(score) {
+  const value = Number(score);
+  return Number.isInteger(value) && value >= 1 && value <= 100 ? value : null;
 }
 
-function reasoningText(reasoning) {
-  if (!Array.isArray(reasoning) || reasoning.length === 0) return 'Reasoning unbekannt';
-  return reasoning.map((entry) => `${entry.id}${entry.value ? `=${entry.value}` : ''}`).join(', ');
+function scoreScale(value) {
+  return `<span class="score-scale" aria-hidden="true"><span style="--score:${value}%"></span></span>`;
+}
+
+function scoreBlock(label, score) {
+  const value = scoreValue(score);
+  return `<div class="rating">
+    <h3>${label}</h3>
+    ${value === null ? '<p class="rating-open muted">Offen</p>' : `
+      <p class="rating-value">${value}<span> / 100</span></p>
+      ${scoreScale(value)}`}
+  </div>`;
+}
+
+function modelKey(run) {
+  return `${run.model?.provider}/${run.model?.model}`;
 }
 
 function modelName(run) {
   return run.model?.label || run.model?.model || 'Modell unbekannt';
 }
 
-function runCard(run, index) {
-  const coordinator = run.evaluation?.coordinator?.score;
-  const personal = run.evaluation?.personal?.score;
-  const score = coordinator ?? personal ?? null;
-  const local = run._local && !run._published;
-  const ruleMark = run.ruleCheck?.status === 'violated'
-    ? '<span class="card-rule is-violated">Regelverstoß</span>'
-    : run.ruleCheck?.status === 'unclear'
-      ? '<span class="card-rule is-unclear">Regeln unklar</span>'
-      : '';
-  const scoreHtml = score === null
-    ? `<span class="card-score is-open">${['failed', 'cancelled'].includes(run.status) ? '—' : 'offen'}</span>`
-    : `<span class="card-score">${score}<small>/100</small></span>`;
-  return `<a class="result-card" href="/runs/${encodeURIComponent(run.id)}" style="--score:${score ?? 0}">
-    <span class="card-top">
-      <span class="card-status ${STATUS[run.status]?.className || 'is-prepared'}">${statusLine(run.status)}${ruleMark}</span>
-      <span class="card-index">${String(index + 1).padStart(2, '0')}</span>
-    </span>
-    <span class="card-title">${escapeHtml(run.task?.title || 'Ohne Titel')}</span>
-    <span class="card-excerpt">${escapeHtml(run.task?.excerpt || '')}</span>
-    <span class="card-meta">
-      <span class="card-model">${escapeHtml(modelName(run))}</span>
-      <span class="card-reasoning">${escapeHtml(reasoningText(run.model?.reasoning))}</span>
-    </span>
-    <span class="card-bottom">
-      <span class="card-date">${escapeHtml(day(run.createdAt))}</span>
-      ${local ? '<span class="card-local">lokal</span>' : ''}
-      ${scoreHtml}
-    </span>
-    <span class="card-meter" aria-hidden="true"><span></span></span>
-  </a>`;
+function modelLabels(runs) {
+  const groups = groupsBy(runs, modelKey, modelName);
+  const names = new Map();
+  for (const { label } of groups) names.set(label, (names.get(label) || 0) + 1);
+  return new Map(groups.map(({ key, label }) => [key, names.get(label) > 1 ? `${label} · ${key}` : label]));
 }
 
-function unique(values) {
-  return [...new Set(values.filter(Boolean))];
+function reasoningKey(run) {
+  const options = run.model?.reasoning;
+  if (!Array.isArray(options)) return '';
+  return options.map(({ id, value }) => `${id}${value ? `=${value}` : ''}`)
+    .sort().join(', ');
 }
 
-export function renderOverview({ runs, tasks, query, token, version }) {
-  const taskFilter = query.task || '';
-  const modelFilter = query.model || '';
-  const statusFilter = query.status || '';
-  const filtered = runs.filter((run) => {
-    if (taskFilter && run.task?.file !== taskFilter) return false;
-    if (modelFilter && `${run.model?.provider}/${run.model?.model}` !== modelFilter) return false;
-    if (statusFilter && run.status !== statusFilter) return false;
-    return true;
-  });
-  const models = unique(runs.map((run) => `${run.model?.provider}/${run.model?.model}`));
+function reasoningName(key) {
+  if (!key) return 'Reasoning unbekannt';
+  const level = key.match(/^(?:variant|reasoningEffort|effort)=([\w-]+)$/)?.[1];
+  return level ? level[0].toLocaleUpperCase('de-DE') + level.slice(1) : key;
+}
+
+function reasoningOption(key) {
+  return key ? `config:${key}` : 'unknown';
+}
+
+function taskKey(run) {
+  return run.task?.file || run.task?.title || '';
+}
+
+function taskName(run) {
+  return run.task?.title || 'Benchmark ohne Titel';
+}
+
+function filtersFrom(query) {
+  return Object.fromEntries(RUN_FILTERS.map((field) => [
+    field, query instanceof URLSearchParams ? query.get(field) || '' : query?.[field] || '',
+  ]));
+}
+
+function overviewUrl(filters) {
+  const search = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString();
+  return search ? `/?${search}` : '/';
+}
+
+function groupsBy(runs, keyOf, labelOf) {
+  const groups = new Map();
+  for (const run of runs) {
+    const key = keyOf(run);
+    if (!groups.has(key)) groups.set(key, { key, label: labelOf(run, key), runs: [] });
+    groups.get(key).runs.push(run);
+  }
+  return [...groups.values()].sort((a, b) => LABEL_SORT.compare(a.label, b.label));
+}
+
+function branch(level, label, content) {
+  return `<details class="branch branch-${level}" open>
+    <summary class="branch-label">${escapeHtml(label)}</summary>
+    <div class="branch-children">${content}</div>
+  </details>`;
+}
+
+function runRow(run, filters) {
+  const coordinator = scoreValue(run.evaluation?.coordinator?.score);
+  const score = coordinator ?? scoreValue(run.evaluation?.personal?.score);
+  const rule = run.ruleCheck?.status;
+  const suffix = overviewUrl(filters).slice(1);
+  return `<li><a class="run-row" href="/runs/${encodeURIComponent(run.id)}${escapeHtml(suffix)}">
+    <span class="run-date">${timestamp(run.createdAt, true)}
+      ${run.repetition?.total > 1 ? `<span class="run-subline">Wiederholung ${escapeHtml(run.repetition.index)}</span>` : ''}
+    </span>
+    <span class="row-status">${statusLine(run.status)}
+      ${rule === 'violated' || rule === 'unclear' ? ruleStatus(rule) : ''}
+    </span>
+    ${score === null ? '<span class="row-score muted">Offen</span>' : `
+      <span class="row-score" title="${coordinator === null ? 'Persönliche Bewertung' : 'Coordinator-Bewertung'}">
+        <span class="row-points">${score}<span class="muted"> / 100</span></span>
+        ${scoreScale(score)}
+      </span>`}
+    <span class="row-arrow" aria-hidden="true"></span>
+  </a></li>`;
+}
+
+function filterField(name, label, value, options, autofocus = false) {
+  const choices = [['', 'Alle'], ...options];
+  const [selected, selectedLabel] = choices.find(([key]) => key === value) || choices[0];
+  return `<details class="filter-field filter-picker" name="benchmark-filter">
+    <summary class="filter-choice"${autofocus ? ' autofocus' : ''}>
+      <span>${label}</span><span class="filter-value" data-filter-value>${escapeHtml(selectedLabel)}</span>
+    </summary>
+    <fieldset class="filter-options">
+      <legend class="sr-only">${label}</legend>
+      ${choices.map(([key, text]) => `<label class="filter-option">
+        <input type="radio" name="${name}" value="${escapeHtml(key)}"${key === selected ? ' checked' : ''}>
+        <span>${escapeHtml(text)}</span>
+      </label>`).join('')}
+    </fieldset>
+  </details>`;
+}
+
+export function renderOverview({ runs, query, token, version }) {
+  const filters = filtersFrom(query);
+  const active = Object.values(filters).filter(Boolean).length;
+  const filtered = runs.filter((run) =>
+    (!filters.model || modelKey(run) === filters.model) &&
+    (!filters.task || taskKey(run) === filters.task) &&
+    (!filters.reasoning || reasoningOption(reasoningKey(run)) === filters.reasoning) &&
+    (!filters.status || run.status === filters.status),
+  );
+
+  const models = modelLabels(runs);
+  const taskOptions = groupsBy(runs, taskKey, taskName)
+    .filter(({ key }) => key).map(({ key, label }) => [key, label]);
+  const reasoningOptions = groupsBy(runs, reasoningKey, (_, key) => reasoningName(key))
+    .map(({ key, label }) => [reasoningOption(key), label]);
+  const tree = groupsBy(filtered, modelKey, (_, key) => models.get(key)).map((model) =>
+    branch('model', model.label, groupsBy(model.runs, taskKey, taskName).map((task) =>
+      branch('task', task.label, groupsBy(task.runs, reasoningKey, (_, key) => reasoningName(key)).map((reasoning) =>
+        branch('reasoning', reasoning.key ? `Reasoning · ${reasoning.label}` : reasoning.label,
+          `<ul class="run-list">${reasoning.runs.map((run) => runRow(run, filters)).join('')}</ul>`),
+      ).join('')),
+    ).join('')),
+  ).join('');
+
   const body = `
-  <header class="board-head">
-    <div>
-      <h1>Läufe</h1>
-    </div>
-    <p class="board-count">
-      <span><strong>${runs.length}</strong> ${runs.length === 1 ? 'Lauf' : 'Läufe'}</span>
-      <span><strong>${tasks.length}</strong> ${tasks.length === 1 ? 'Aufgabe' : 'Aufgaben'}</span>
-      <span><strong>${models.length}</strong> ${models.length === 1 ? 'Modell' : 'Modelle'}</span>
-    </p>
+  <header class="overview-head">
+    <h1>BBench</h1>
+    ${runs.length ? `<button class="button filter-trigger" id="filter-trigger" type="button" aria-haspopup="dialog" aria-controls="run-filters">
+      <span class="filter-symbol" aria-hidden="true"></span>Filter${active ? ` (${active})` : ''}
+    </button>` : ''}
   </header>
-  ${runs.length ? `<details class="filter-drawer" open>
-    <summary><span>Filter</span><span class="filter-state">${[taskFilter, modelFilter, statusFilter].filter(Boolean).length ? `${[taskFilter, modelFilter, statusFilter].filter(Boolean).length} aktiv` : ''}</span></summary>
-    <form class="filter-bar" method="get" action="/" aria-label="Läufe filtern">
-    <label><span>Aufgabe</span><select name="task"><option value="">Alle</option>${tasks.map((task) => `<option value="${escapeHtml(task.file)}"${task.file === taskFilter ? ' selected' : ''}>${escapeHtml(task.title)}</option>`).join('')}</select></label>
-    <label><span>Modell</span><select name="model"><option value="">Alle</option>${models.map((model) => `<option value="${escapeHtml(model)}"${model === modelFilter ? ' selected' : ''}>${escapeHtml(model)}</option>`).join('')}</select></label>
-    <label><span>Status</span><select name="status"><option value="">Alle</option>${Object.entries(STATUS).map(([value, entry]) => `<option value="${value}"${value === statusFilter ? ' selected' : ''}>${entry.label}</option>`).join('')}</select></label>
-    <button class="button primary" type="submit">Filtern</button>
-    ${taskFilter || modelFilter || statusFilter ? '<a class="filter-reset" href="/">Zurücksetzen</a>' : ''}
-    </form>
-  </details>` : ''}
-  ${filtered.length ? `<section class="result-grid" aria-label="Ergebnisse">${filtered.map(runCard).join('')}</section>` : runs.length ? `
-    <div class="empty">
-      <p class="kicker">Kein Treffer</p>
-      <p class="empty-title">Kein Lauf passt zu diesen Filtern.</p>
-      <p><a class="text-link" href="/">Alle Läufe zeigen</a></p>
-    </div>` : `
-    <div class="empty">
-      <p class="kicker">Noch keine Läufe</p>
-      <p class="empty-title">Ergebnisse erscheinen hier, sobald ein Lauf vorbereitet und ein Ergebnis importiert wurde.</p>
-      <p>Der Coordinator läuft im T3-Chat. Aufgaben liegen als Markdown in <code>prompts/</code>.</p>
-      <pre class="code"><code>bench tasks
-bench prepare --task GTA_Clon_Benchmark.md \\
-  --provider opencode --model opencode-go/deepseek-v4.1-flash \\
-  --reasoning variant=max</code></pre>
-      <p>Jeder Lauf bekommt eine strikte Arbeitsanweisung: nur Aufgabe und eigener Ordner.</p>
-    </div>`}
+  ${runs.length ? `<dialog class="filter-dialog" id="run-filters" aria-labelledby="filter-title">
+    <div class="filter-content filter-redesign">
+      <header class="filter-head">
+        <h2 id="filter-title">Läufe filtern</h2>
+        <form method="dialog"><button class="button icon-button" type="submit" aria-label="Schließen"><span class="close-symbol" aria-hidden="true"></span></button></form>
+      </header>
+      <form class="filter-form" method="get" action="/">
+        ${filterField('model', 'Modell', filters.model, [...models], true)}
+        ${filterField('task', 'Benchmark', filters.task, taskOptions)}
+        ${filterField('reasoning', 'Reasoning', filters.reasoning, reasoningOptions)}
+        ${filterField('status', 'Status', filters.status, Object.entries(STATUS))}
+        <div class="filter-actions">
+          ${active ? '<a class="button quiet" href="/">Zurücksetzen</a>' : ''}
+          <button class="button primary" type="submit">Anwenden</button>
+        </div>
+      </form>
+    </div>
+  </dialog>` : ''}
+  ${tree ? `<section class="run-tree" aria-label="Läufe nach Modell, Benchmark und Reasoning">
+    <div class="tree-columns" aria-hidden="true"><span>Lauf</span><span>Status</span><span>Bewertung</span></div>
+    ${tree}
+  </section>` : runs.length ? `<div class="empty">
+    <p>Kein Lauf passt zu diesen Filtern.</p>
+    <a class="button" href="/">Alle Läufe zeigen</a>
+  </div>` : `<div class="empty"><p>Noch keine Läufe vorhanden.</p></div>`}
   `;
-  return layout({ title: 'Läufe', body, token, version });
+  return layout({ title: 'BBench', body, token, version, scripts: runs.length ? ['run-filters.js'] : [] });
 }
 
-export function renderRun({ run, preview, token, version }) {
+function bulletList(entries) {
+  return `<ul class="findings">${entries.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>`;
+}
+
+function metadata(entries) {
+  return `<dl class="run-data">${entries.map(([key, value]) => `<div><dt>${key}</dt><dd>${escapeHtml(value || 'Unbekannt')}</dd></div>`).join('')}</dl>`;
+}
+
+function personalEditor(run, personal, token, backUrl, feedbackForm) {
+  const editing = scoreValue(personal.score) !== null;
+  const score = feedbackForm?.score ?? personal.score ?? '';
+  const text = feedbackForm?.text ?? personal.feedback ?? '';
+  const error = feedbackForm?.error;
+  return `<details class="feedback-editor"${error ? ' open' : ''}>
+    <summary class="button">${editing ? 'Persönliche Bewertung ändern' : 'Persönlich bewerten'}</summary>
+    <form class="feedback-form" method="post" action="/runs/${encodeURIComponent(run.id)}/feedback${escapeHtml(backUrl.slice(1))}">
+      <input type="hidden" name="token" value="${escapeHtml(token)}">
+      ${error ? `<p class="form-error" role="alert">${escapeHtml(error)}</p>` : ''}
+      <label class="feedback-field">Punkte
+        <span class="feedback-score">
+          <input type="number" name="score" min="1" max="100" step="1" required inputmode="numeric" value="${escapeHtml(score)}">
+          <span class="muted" aria-hidden="true">/ 100</span>
+        </span>
+      </label>
+      <label class="feedback-field">Begründung
+        <textarea name="feedback" rows="4" maxlength="2000" required>${escapeHtml(text)}</textarea>
+      </label>
+      <button class="button primary" type="submit">Bewertung speichern</button>
+    </form>
+  </details>`;
+}
+
+export function renderRun({ run, preview, query, token, version, feedbackForm }) {
   const coordinator = run.evaluation?.coordinator || {};
   const personal = run.evaluation?.personal || {};
+  const backUrl = overviewUrl(filtersFrom(query));
+  const scoreNotes = [
+    ['Begründung', coordinator.rationale],
+    ['Persönliches Feedback', personal.feedback],
+  ].filter(([, note]) => note);
   const hasStatic = Boolean(run.result?.staticPreview);
-  const canPreview = hasStatic;
-  const runId = escapeHtml(run.id);
   const findings = Array.isArray(run.findings) ? run.findings : [];
   const violations = Array.isArray(run.violations) ? run.violations : [];
+  const errors = Array.isArray(run.execution?.errors) ? run.execution.errors : [];
   const unknowns = Array.isArray(run.execution?.unknowns) ? run.execution.unknowns : [];
+  const reasoning = reasoningKey(run);
+  const publication = run._published || run.publication?.published
+    ? ['Veröffentlicht', run.publication?.manifestSha256?.slice(0, 12)].filter(Boolean).join(' · ')
+    : 'Lokal';
+  const resultSize = run.result?.available
+    ? `${formatBytes(run.result.bytes)} · ${run.result.files} ${run.result.files === 1 ? 'Datei' : 'Dateien'}`
+    : 'Nicht importiert';
+
   const body = `
-  <a class="back" href="/">← Alle Läufe</a>
-  <header class="detail-head">
-    <div class="detail-title">
-      <p class="kicker">Lauf · ${escapeHtml(run.id)}</p>
-      <h1>${escapeHtml(run.task?.title || 'Ohne Titel')}</h1>
-      <p class="run-sub">${escapeHtml(modelName(run))} · ${escapeHtml(run.model?.provider || 'Provider unbekannt')} · ${escapeHtml(reasoningText(run.model?.reasoning))} · Wiederholung ${run.repetition?.index || 1} von ${run.repetition?.total || 1}</p>
-    </div>
-    <div class="detail-status">${statusChip(run.status)}${run._local && !run._published ? '<span class="chip is-local">nur lokal</span>' : ''}</div>
-  </header>
-  <div class="detail-grid">
-    <div class="detail-main">
-      ${hasStatic ? `<section class="actions" aria-label="Ergebnis">
-        <button class="button primary" id="preview-start" data-run="${runId}" ${canPreview ? '' : 'disabled'}>Ergebnis öffnen</button>
-        <button class="button" id="preview-stop" data-run="${runId}" hidden>Stoppen</button>
-        <span class="action-state" id="preview-state" data-state="${escapeHtml(preview?.state || 'stopped')}">${preview?.state === 'running' ? 'Vorschau läuft' : 'Bereit'}</span>
-      </section>` : ''}
-      ${!hasStatic ? '<p class="hint">Keine Ergebnisvorschau. Vorschau nur für statische Builds mit <code>index.html</code>; dynamische Dev-Server sind nicht freigeschaltet.</p>' : ''}
-      <div class="scores">
-        ${scoreBlock('Coordinator', coordinator.score ?? null, coordinator.rationale)}
-        ${scoreBlock('Persönlich', personal.score ?? null, personal.feedback)}
+  <article class="run-detail">
+    <a class="button back" href="${escapeHtml(backUrl)}"><span class="back-arrow" aria-hidden="true"></span>Alle Läufe</a>
+    <header class="detail-head">
+      <div>
+        <h1>${escapeHtml(taskName(run))}</h1>
+        <p class="detail-model"><strong>${escapeHtml(modelName(run))}</strong><span>${escapeHtml(reasoning ? `Reasoning · ${reasoningName(reasoning)}` : reasoningName(reasoning))}</span></p>
+        <p class="detail-context">
+          ${statusLine(run.status)}
+          ${timestamp(run.createdAt)}
+          ${run.repetition?.total > 1 ? `<span>Wiederholung ${escapeHtml(run.repetition.index)} von ${escapeHtml(run.repetition.total)}</span>` : ''}
+        </p>
       </div>
-      <section class="panel">
-        <div class="panel-head"><h2>Regeln</h2><span class="chip ${run.ruleCheck?.status === 'violated' ? 'is-failed' : run.ruleCheck?.status === 'passed' ? 'is-completed' : 'is-prepared'}">${run.ruleCheck?.status === 'passed' ? 'eingehalten' : run.ruleCheck?.status === 'violated' ? 'verletzt' : run.ruleCheck?.status === 'unclear' ? 'unklar' : 'ungeprüft'}</span></div>
-        <p class="prose">Nur Aufgabe und eigener Ordner. Das ist eine Arbeitsanweisung, keine technische Isolation.</p>
-        <dl class="meta-grid">
-          <div><dt>Geprüft</dt><dd>${run.ruleCheck?.checkedAt ? escapeHtml(formatDate(run.ruleCheck.checkedAt)) : 'noch nicht'}</dd></div>
-          <div><dt>Ordner</dt><dd><code>${escapeHtml(run.rules?.workspace || 'unbekannt')}</code></dd></div>
-        </dl>
-        ${run.ruleCheck?.evidence ? `<p class="side-note">${escapeHtml(run.ruleCheck.evidence)}</p>` : '<p class="side-note">Der Coordinator prüft nach dem Lauf, ob die Regel eingehalten wurde.</p>'}
-      </section>
-      <section class="panel">
-        <div class="panel-head"><h2>Ergebnis</h2><span class="panel-meta">${run.result?.available ? `${formatBytes(run.result.bytes)} · ${run.result.files} ${run.result.files === 1 ? 'Datei' : 'Dateien'}` : 'nicht importiert'}</span></div>
-        ${run.execution?.summary ? `<p class="prose">${escapeHtml(run.execution.summary)}</p>` : '<p class="muted">Noch keine Zusammenfassung. Ein Ergebnis wird mit <code>bench import</code> übernommen.</p>'}
-        ${run.execution?.startInstructions ? `<h3>Start</h3><pre class="code"><code>${escapeHtml(run.execution.startInstructions)}</code></pre>` : ''}
-        ${Array.isArray(run.execution?.errors) && run.execution.errors.length ? `<h3>Fehler</h3><ul class="plain-list">${run.execution.errors.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : ''}
-        ${unknowns.length ? `<h3>Unbekannt</h3><ul class="plain-list">${unknowns.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : ''}
-      </section>
-      <section class="panel">
-        <div class="panel-head"><h2>Befunde</h2><span class="panel-meta">${findings.length + violations.length} ${findings.length + violations.length === 1 ? 'Eintrag' : 'Einträge'}</span></div>
-        ${findings.length ? `<ul class="plain-list">${findings.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : '<p class="muted">Keine belegten Befunde festgehalten.</p>'}
-        ${violations.length ? `<h3>Regelverstöße</h3><ul class="plain-list is-warning">${violations.map((entry) => `<li>${escapeHtml(entry)}</li>`).join('')}</ul>` : ''}
-      </section>
-      <section class="panel">
-        <details>
-          <summary><span>Aufgabe</span><span class="panel-meta">${escapeHtml(run.task?.file || '')} · ${escapeHtml(run.task?.sha256?.slice(0, 12) || '')}</span></summary>
-          <div class="task-body">${renderMarkdown(run.taskText || '')}</div>
-        </details>
-      </section>
-    </div>
-    <aside class="detail-side">
-      <section class="panel">
-        <div class="panel-head"><h2>Modell</h2></div>
-        <dl class="meta-grid">
-          <div><dt>Provider</dt><dd>${escapeHtml(run.model?.provider || 'unbekannt')}</dd></div>
-          <div><dt>Modell</dt><dd>${escapeHtml(run.model?.model || 'unbekannt')}</dd></div>
-          <div><dt>Harness</dt><dd>${escapeHtml(run.model?.harness || 'unbekannt')}</dd></div>
-          <div><dt>Reasoning</dt><dd>${escapeHtml(reasoningText(run.model?.reasoning))}</dd></div>
-          <div><dt>Runtime</dt><dd>${escapeHtml(run.model?.runtimeMode || 'unbekannt')}</dd></div>
-          <div><dt>Werkzeuge</dt><dd>${run.model?.allowedTools?.length ? escapeHtml(run.model.allowedTools.join(', ')) : 'nicht festgelegt'}</dd></div>
-          <div><dt>Netzwerk</dt><dd>${escapeHtml(run.model?.network || 'unbekannt')}</dd></div>
-          <div><dt>Verifikation</dt><dd>${escapeHtml(run.model?.verification?.status || 'unbekannt')}</dd></div>
-        </dl>
-      </section>
-      <section class="panel">
-        <div class="panel-head"><h2>Umgebung</h2></div>
-        <dl class="meta-grid">
-          <div><dt>Server</dt><dd>${escapeHtml(run.environment?.server || 'unbekannt')}</dd></div>
-          <div><dt>Erstellt</dt><dd>${escapeHtml(formatDate(run.createdAt))}</dd></div>
-          <div><dt>Commit</dt><dd><code>${escapeHtml(run.environment?.repoCommit?.slice(0, 12) || 'unbekannt')}</code></dd></div>
-          <div><dt>Veröffentlichung</dt><dd>${run.publication?.published ? `veröffentlicht · ${escapeHtml(run.publication.manifestSha256?.slice(0, 12) || '')}` : 'nur lokal'}</dd></div>
-        </dl>
-      </section>
-    </aside>
-  </div>
-  `;
-  return layout({ title: run.task?.title || run.id, body, token, version });
+      ${hasStatic ? `<div class="preview-actions">
+        <button class="button primary" id="preview-start" data-run="${escapeHtml(run.id)}">Ergebnis öffnen</button>
+        <button class="button" id="preview-stop" data-run="${escapeHtml(run.id)}" hidden>Stoppen</button>
+        <span class="action-state" id="preview-state" role="status" data-state="${escapeHtml(preview?.state || 'stopped')}">${preview?.state === 'running' ? 'Vorschau läuft' : 'Bereit'}</span>
+      </div>` : ''}
+    </header>
+
+    <section class="detail-section" id="bewertung">
+      <h2>Bewertung</h2>
+      <div class="ratings">
+        ${scoreBlock('Coordinator', coordinator.score)}
+        ${scoreBlock('Persönlich', personal.score)}
+      </div>
+      ${query?.get?.('feedback') === 'saved' && !feedbackForm ? '<p class="saved-note" role="status">Bewertung gespeichert.</p>' : ''}
+      ${personalEditor(run, personal, token, backUrl, feedbackForm)}
+      ${scoreNotes.length ? `<details class="rating-notes">
+        <summary>${scoreNotes.map(([label]) => label).join(' und ')}</summary>
+        <div class="disclosure-content">
+          ${scoreNotes.map(([label, note]) => `
+            ${scoreNotes.length > 1 ? `<h3>${label}</h3>` : ''}
+            <p class="prose">${escapeHtml(note)}</p>`).join('')}
+        </div>
+      </details>` : ''}
+    </section>
+
+    <section class="detail-section">
+      <h2>Ergebnis</h2>
+      ${run.execution?.summary ? `<p class="prose">${escapeHtml(run.execution.summary)}</p>` : '<p class="prose muted">Keine Zusammenfassung vorhanden.</p>'}
+      ${hasStatic ? '' : '<p class="prose muted">Keine statische Vorschau verfügbar.</p>'}
+      ${errors.length ? `<h3>Fehler</h3>${bulletList(errors)}` : ''}
+    </section>
+
+    <details class="detail-disclosure">
+      <summary><span>Regelprüfung</span>${ruleStatus(run.ruleCheck?.status)}</summary>
+      <div class="disclosure-content">
+        ${run.ruleCheck?.checkedAt ? `<p class="muted">Geprüft am ${timestamp(run.ruleCheck.checkedAt)}</p>` : ''}
+        ${run.ruleCheck?.evidence ? `<p class="prose">${escapeHtml(run.ruleCheck.evidence)}</p>` : ''}
+        ${violations.length ? bulletList(violations) : ''}
+        <p class="prose muted">Der Coordinator prüft im Nachhinein, ob das Modell nur im eigenen Laufordner gearbeitet hat.</p>
+      </div>
+    </details>
+
+    ${findings.length ? `<section class="detail-section">
+      <h2>Befunde</h2>
+      ${bulletList(findings)}
+    </section>` : ''}
+
+    <details class="detail-disclosure">
+      <summary>Aufgabe</summary>
+      <div class="disclosure-content task-body">${run.taskText ? renderMarkdown(run.taskText) : '<p class="muted">Aufgabentext nicht verfügbar.</p>'}</div>
+    </details>
+
+    <details class="detail-disclosure">
+      <summary>Technische Details</summary>
+      <div class="disclosure-content">
+        ${metadata([
+          ['Lauf-ID', run.id], ['Anbieter', run.model?.provider], ['Modellkennung', run.model?.model],
+          ['Reasoning', reasoning], ['Harness', run.model?.harness], ['Laufzeitmodus', run.model?.runtimeMode],
+          ['Werkzeuge', run.model?.allowedTools?.join(', ') || 'Nicht festgelegt'], ['Netzwerk', run.model?.network],
+          ['Verifikation', run.model?.verification?.status], ['Server', run.environment?.server],
+          ['Commit', run.environment?.repoCommit?.slice(0, 12)], ['Laufordner', run.rules?.workspace],
+          ['Aufgabendatei', run.task?.file], ['Aufgaben-Hash', run.task?.sha256],
+          ['Ergebnisdateien', resultSize], ['Veröffentlichung', publication],
+        ])}
+        ${run.execution?.startInstructions ? `<h3>Startanleitung</h3><pre class="code" tabindex="0"><code>${escapeHtml(run.execution.startInstructions)}</code></pre>` : ''}
+        ${unknowns.length ? `<h3>Offene Angaben</h3>${bulletList(unknowns)}` : ''}
+      </div>
+    </details>
+  </article>`;
+  return layout({ title: taskName(run), body, token, version, scripts: hasStatic ? ['hub.js'] : [] });
 }
 
 export function renderError({ title, message, token, version }) {
-  const body = `<div class="empty"><p class="kicker">${escapeHtml(title)}</p><p class="empty-title">${escapeHtml(message)}</p><p><a class="text-link" href="/">Zur Übersicht</a></p></div>`;
+  const body = `<h1>${escapeHtml(title)}</h1><div class="empty"><p>${escapeHtml(message)}</p><a class="button" href="/">Alle Läufe</a></div>`;
   return layout({ title, body, token, version });
 }

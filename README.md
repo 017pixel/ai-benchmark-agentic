@@ -1,6 +1,6 @@
 # AI Benchmark Agentic
 
-Chatgesteuerte Benchmark-Umgebung für Coding-Modelle. Ein Coordinator bereitet Läufe im T3-Code-Chat vor, startet das getestete Modell mit einer strikten Arbeitsanweisung und prüft danach, ob es sich daran gehalten hat. Ein schlanker Hub zeigt Ergebnisse und Bewertungen im Tailscale-Netz.
+Chatgesteuerte Benchmark-Umgebung für Coding-Modelle. Ein Coordinator bereitet Läufe im T3-Code-Chat vor, startet das getestete Modell mit einer strikten Arbeitsanweisung und prüft danach, ob es sich daran gehalten hat. BBench zeigt Ergebnisse und Bewertungen im Tailscale-Netz.
 
 Die Arbeitsregeln sind eine klare Anweisung an das Modell, keine technische Isolation. Es gibt keine Sandbox und keinen Nachweis, der eine Betriebssystem-Grenze behauptet. Diese Grenze wird offen dokumentiert.
 
@@ -8,17 +8,17 @@ Die Arbeitsregeln sind eine klare Anweisung an das Modell, keine technische Isol
 
 | Bereich | Status |
 |---|---|
-| Aufgaben und Snapshots | vorhanden, Prompts unverändert |
+| Aufgaben und Snapshots | bytegleicher Aufgabentext je Lauf |
 | Laufverwaltung | vorhanden, getrennte Arbeitsordner und IDs |
 | Arbeitsregeln | strikte Anweisung im Prompt und als Datei im Laufordner |
 | Regelprüfung | Coordinator prüft nach dem Lauf und hält das Urteil fest |
 | Bewertung und Feedback | vorhanden, getrennt und mit Verlauf |
-| Hub im Tailnet | vorhanden, Port 4310 |
+| BBench im Tailnet | Läufe filtern, Ergebnisse öffnen und persönlich bewerten |
 | Statische Ergebnisvorschau | vorhanden, eigene Origin mit CSP |
 | Benchmark-Ausführung | im T3-Chat, ohne automatischen Start |
 | Technische Isolation | nicht vorhanden, absichtlich |
 
-Der Hub startet keine Benchmarks per Knopfdruck. Konfiguration, Ausführung und Bewertung bleiben im T3-Chat.
+Konfiguration, Ausführung und Coordinator-Bewertung laufen im T3-Chat. Persönliche Bewertungen lassen sich auch direkt in den Laufdetails in BBench eintragen.
 
 ## Schnellstart
 

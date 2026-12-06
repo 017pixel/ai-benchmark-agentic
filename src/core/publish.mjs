@@ -118,7 +118,7 @@ function replacePaths(value, pairs) {
 }
 
 export function publishRun(config, id, { dryRun = false } = {}) {
-  const run = readRun(config, id);
+  const run = readRun(config, id, { includePersonalFeedback: false });
   if (!run.result?.available) throw new Error('Der Lauf hat noch kein importiertes Ergebnis.');
   const localResult = path.join(config.dataDir, run.result.path || '');
   if (!isInside(config.dataDir, localResult) || !fs.existsSync(localResult)) {
@@ -173,7 +173,7 @@ export function publishRun(config, id, { dryRun = false } = {}) {
   writeJsonAtomic(runFile, publishedRun, 0o644);
   publishedRun.publication.manifestSha256 = sha256(fs.readFileSync(path.join(target, 'manifest.json')));
   writeJsonAtomic(runFile, publishedRun, 0o644);
-  const local = readRun(config, id);
+  const local = readRun(config, id, { includePersonalFeedback: false });
   local.publication = publishedRun.publication;
   writeJsonAtomic(path.join(config.dataDir, 'runs', id, 'run.json'), local, 0o600);
   writeResultsIndex(config);
@@ -182,7 +182,7 @@ export function publishRun(config, id, { dryRun = false } = {}) {
 
 export function writeResultsIndex(config) {
   ensureDir(config.resultsDir, 0o755);
-  const runs = listRuns(config, { includePublished: true })
+  const runs = listRuns(config, { includePublished: true, includePersonalFeedback: false })
     .filter((run) => run.publication?.published)
     .map((run) => {
       const { local, ...summary } = summaryOf(run);

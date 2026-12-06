@@ -4,13 +4,13 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { repoInfo, resolveHost } from '../core/config.mjs';
-import { listRuns, readRun } from '../core/runs.mjs';
-import { listTasks } from '../core/tasks.mjs';
+import { evaluateRun, listRuns, readAvailableRun } from '../core/runs.mjs';
 import { previewStatus, startPreview, stopPreview } from '../core/preview.mjs';
 import { renderError, renderOverview, renderRun } from './render.mjs';
 
 const ASSETS = fileURLToPath(new URL('./assets', import.meta.url));
-const ASSET_FILES = new Set(['hub.css', 'hub.js']);
+// A running 0.3 hub still reads hub.css from disk until the service is restarted.
+const ASSET_FILES = new Set(['hub.css', 'hub-layout.css', 'hub.js', 'run-filters.js']);
 
 function headers(extra = {}) {
   return {
@@ -65,16 +65,8 @@ function readTaskText(config, run) {
 }
 
 function loadRun(config, id) {
-  if (!/^[a-z0-9][a-z0-9-]{5,80}$/.test(id)) return null;
-  try {
-    const run = readRun(config, id);
-    return { ...run, taskText: readTaskText(config, run), _local: true, _published: Boolean(run.publication?.published) };
-  } catch {
-    const file = path.join(config.resultsDir, id, 'run.json');
-    if (!fs.existsSync(file)) return null;
-    const run = JSON.parse(fs.readFileSync(file, 'utf8'));
-    return { ...run, taskText: readTaskText(config, run), _local: false, _published: true };
-  }
+  const run = readAvailableRun(config, id);
+  return run && { ...run, taskText: readTaskText(config, run) };
 }
 
 function originAllowed(req) {
@@ -86,6 +78,75 @@ function originAllowed(req) {
   } catch {
     return false;
   }
+}
+
+async function readForm(req) {
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    bytes += chunk.length;
+    if (bytes > 32_768) {
+      req.resume();
+      return null;
+    }
+    chunks.push(chunk);
+  }
+  return new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+}
+
+async function saveFeedback(req, res, { config, run, token, url, version, preview }) {
+  // With no-referrer, browsers can send a null Origin for a form navigation.
+  const sameOriginForm = req.headers.origin === 'null' && req.headers['sec-fetch-site'] === 'same-origin';
+  if (!sameOriginForm && !originAllowed(req)) {
+    sendHtml(res, 403, renderError({ title: 'Ungültiger Aufruf', message: 'Öffne den Lauf erneut.', version }));
+    return;
+  }
+  const type = req.headers['content-type']?.split(';')[0];
+  if (type !== 'application/x-www-form-urlencoded') {
+    sendHtml(res, 415, renderError({ title: 'Ungültiges Formular', message: 'Öffne den Lauf erneut.', version }));
+    return;
+  }
+  const form = await readForm(req);
+  if (!form) {
+    sendHtml(res, 413, renderError({ title: 'Bewertung zu lang', message: 'Begrenze die Begründung auf 2.000 Zeichen.', version }));
+    return;
+  }
+  if (form.get('token') !== token) {
+    sendHtml(res, 403, renderError({ title: 'Formular abgelaufen', message: 'Öffne den Lauf erneut und speichere die Bewertung noch einmal.', version }));
+    return;
+  }
+
+  const score = form.get('score') || '';
+  const text = (form.get('feedback') || '').trim();
+  let error;
+  if (!/^\d{1,3}$/.test(score) || Number(score) < 1 || Number(score) > 100) {
+    error = 'Gib eine ganze Zahl von 1 bis 100 ein.';
+  } else if (!text || text.length > 2000) {
+    error = 'Gib eine Begründung mit höchstens 2.000 Zeichen ein.';
+  }
+  let status = 422;
+  if (!error) {
+    try {
+      evaluateRun(config, run.id, { kind: 'personal', score, text });
+    } catch (writeError) {
+      console.error(`[hub] Bewertung für ${run.id}: ${writeError.message}`);
+      status = 500;
+      error = 'Die Bewertung konnte nicht gespeichert werden. Versuche es erneut.';
+    }
+  }
+  if (error) {
+    sendHtml(res, status, renderRun({
+      run, preview, query: url.searchParams, token, version, feedbackForm: { score, text, error },
+    }));
+    return;
+  }
+
+  url.searchParams.set('feedback', 'saved');
+  res.writeHead(303, headers({
+    Location: `/runs/${encodeURIComponent(run.id)}${url.search}#bewertung`,
+    'Cache-Control': 'no-store',
+  }));
+  res.end();
 }
 
 export function createHub(config, { host, port, token = crypto.randomBytes(24).toString('hex') } = {}) {
@@ -158,8 +219,9 @@ export function createHub(config, { host, port, token = crypto.randomBytes(24).t
         }
         return;
       }
+      const feedbackMatch = pathname.match(/^\/runs\/([a-z0-9-]+)\/feedback$/);
       if (pathname.startsWith('/runs/')) {
-        const id = decodeURIComponent(pathname.slice('/runs/'.length));
+        const id = feedbackMatch ? feedbackMatch[1] : decodeURIComponent(pathname.slice('/runs/'.length));
         if (!/^[a-z0-9][a-z0-9-]{5,80}$/.test(id)) {
           sendHtml(res, 404, renderError({ title: 'Nicht gefunden', message: 'Dieser Lauf existiert nicht.', token, version: info.version }));
           return;
@@ -170,20 +232,22 @@ export function createHub(config, { host, port, token = crypto.randomBytes(24).t
           return;
         }
         const preview = await previewStatus(config, id).catch(() => null);
-        sendHtml(res, 200, renderRun({ run, preview, token, version: info.version }));
+        if (feedbackMatch) {
+          if (req.method !== 'POST') {
+            sendHtml(res, 405, renderError({ title: 'Methode nicht erlaubt', message: 'Bewerte den Lauf über das Formular.', version: info.version }), { Allow: 'POST' });
+          } else {
+            await saveFeedback(req, res, { config, run, token, url, version: info.version, preview });
+          }
+          return;
+        }
+        sendHtml(res, 200, renderRun({ run, preview, query: url.searchParams, token, version: info.version }));
         return;
       }
       if (pathname === '/') {
         const runs = listRuns(config);
-        const tasks = listTasks(config.root);
         sendHtml(res, 200, renderOverview({
           runs,
-          tasks,
-          query: {
-            task: url.searchParams.get('task') || '',
-            model: url.searchParams.get('model') || '',
-            status: url.searchParams.get('status') || '',
-          },
+          query: url.searchParams,
           token,
           version: info.version,
         }));

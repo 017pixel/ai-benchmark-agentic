@@ -17,7 +17,7 @@ node bin/bench.mjs doctor
 | Aufgaben | `test/tasks.test.mjs` | Titel, Hashes, bytegleicher Snapshot, alle Prompts |
 | Läufe | `test/runs.test.mjs` | IDs, Wiederholungen, Snapshot, Regeln, Regelprüfung, Status, getrennte Noten, Verlauf, Import |
 | Veröffentlichung | `test/publish.test.mjs` | Ausschlüsse, Geheimnisse, Limits, Symlinks, Manifest, Pfadausbruch |
-| Hub | `test/hub.test.mjs` | Übersicht, Detail, Health, XSS-Escaping, CSP, CSRF, 404 |
+| Hub | `test/hub.test.mjs` | Laufliste, Filter, persönliche Bewertungen, unveränderte veröffentlichte Läufe, Health, XSS-Escaping, CSP, CSRF, 404 |
 | Vorschau | `test/preview.test.mjs` | Start, Header, Pfadausbruch, Stop, dist-Vorrang |
 | Markdown | `test/markdown.test.mjs` | Escaping, Code, Listen, sichere Links |
 
@@ -54,4 +54,4 @@ Der Hub braucht für die Sichtprüfung keine echten Benchmark-Ergebnisse. Ein te
 
 ## CI
 
-`.github/workflows/ci.yml` läuft `npm test` auf Ubuntu mit Node 22.
+`.github/workflows/ci.yml` prüft auf Ubuntu mit Node 22 die Tests und die Laufumgebung mit `bench doctor --json`.

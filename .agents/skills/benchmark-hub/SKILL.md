@@ -7,7 +7,7 @@ description: Startet, prüft und wartet den AI-Benchmark-Hub im Tailscale-Netz. 
 
 ## Zweck
 
-Der Hub zeigt Läufe und Bewertungen im Tailnet. Er startet keine Benchmarks. Konfiguration und Bewertung bleiben im T3-Chat.
+BBench zeigt Läufe und Bewertungen im Tailnet. Persönliche Bewertungen lassen sich in den Laufdetails erfassen. Benchmark-Start, Konfiguration und Coordinator-Bewertung laufen im T3-Chat.
 
 ## Regeln
 

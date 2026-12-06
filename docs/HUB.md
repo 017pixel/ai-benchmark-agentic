@@ -37,15 +37,14 @@ curl -fsS "http://$(tailscale ip -4 | head -1):4310/healthz"
 
 ## Oberfläche
 
-- Ergebnisraster mit Karten, echten Zählern und Filtern nach Aufgabe, Modell und Status.
-- Jede Karte zeigt Aufgabe, Auszug, Modell, Reasoning, Datum, Status und Note als Score-Kante. Ein Regelverstoß wird zusätzlich markiert.
-- Laufdetail als zweispaltiger Inspektor mit Aufgabe, Ergebnis, Befunden, Bewertungen, Modell-, Umgebungs- und Regeldaten.
-- Filter liegen auf kleinen Bildschirmen in einem einklappbaren Bereich, damit das Raster zuerst sichtbar ist.
-- Keine Bearbeitung von Konfiguration oder Bewertung im Hub. Das bleibt im T3-Chat.
+- Aufklappbare Laufliste nach Modell, Benchmark und Reasoning. Jede Laufzeile zeigt Datum, Status und Bewertung. Ein Regelverstoß erscheint direkt beim Status.
+- Ein Filterfenster bündelt Modell, Benchmark, Reasoning und Status in vier aufklappbaren Auswahllisten. Die Auswahl bleibt beim Wechsel in die Laufdetails und zurück erhalten.
+- Die Laufdetails zeigen Bewertungen auf einer Skala von 100 Punkten, Ergebnis und Befunde. Regelbelege, Aufgabentext und technische Angaben lassen sich aufklappen.
+- In den Laufdetails kannst du deine persönliche Bewertung mit Punkten und Begründung speichern und ändern. Der Coordinator bewertet weiterhin im T3-Chat.
 - Keine sichtbaren Scrollbars. Mausrad, Trackpad, Finger und Tastatur funktionieren.
 - Dark Mode, reduzierte Bewegung wird beachtet.
 
-Der Hub liest lokale Läufe aus `.data/runs/` und veröffentlichte Läufe aus `results/`. Ein lokaler Lauf wird mit `lokal` markiert, solange er nicht veröffentlicht ist.
+Der Hub liest lokale Läufe aus `.data/runs/` und veröffentlichte Läufe aus `results/`. Der Veröffentlichungsstatus steht in den technischen Details.
 
 ## Ergebnisvorschau
 

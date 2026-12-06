@@ -192,7 +192,7 @@ function uniqueRunId(config) {  for (let attempt = 0; attempt < 20; attempt += 1
   throw new Error('Keine freie Lauf-ID gefunden.');
 }
 
-export function readRun(config, id) {
+function readLocalRun(config, id) {
   const file = runFile(config, id);
   if (!fs.existsSync(file)) throw new Error(`Lauf nicht gefunden: ${id}`);
   const run = readJson(file);
@@ -204,10 +204,36 @@ export function readRun(config, id) {
   return run;
 }
 
+function personalFile(config, id) {
+  return path.join(runDir(config, id), 'personal.json');
+}
+
+function withPersonalFeedback(config, run) {
+  if (!RUN_ID_PATTERN.test(String(run.id || ''))) return run;
+  const personal = readJson(personalFile(config, run.id), false);
+  return personal ? { ...run, evaluation: { ...run.evaluation, personal } } : run;
+}
+
+export function readRun(config, id, { includePersonalFeedback = true } = {}) {
+  const run = readLocalRun(config, id);
+  return includePersonalFeedback ? withPersonalFeedback(config, run) : run;
+}
+
+export function readAvailableRun(config, id) {
+  try {
+    const run = readRun(config, id);
+    return { ...run, _local: true, _published: Boolean(run.publication?.published) };
+  } catch {
+    assertRunId(id);
+    const run = readJson(path.join(config.resultsDir, id, 'run.json'), false);
+    return run ? { ...withPersonalFeedback(config, run), _local: false, _published: true } : null;
+  }
+}
+
 export function updateRun(config, id, update) {
   const dir = runDir(config, id);
   return withDirLock(dir, () => {
-    const run = readRun(config, id);
+    const run = readLocalRun(config, id);
     const next = typeof update === 'function' ? update(structuredClone(run)) : { ...run, ...update };
     next.updatedAt = nowIso();
     writeJsonAtomic(runFile(config, id), next);
@@ -231,6 +257,19 @@ export function setRunStatus(config, id, status, { reason, summary } = {}) {
   });
 }
 
+function evaluationEntry(field, kind, score, text) {
+  return {
+    score,
+    [kind === 'coordinator' ? 'rationale' : 'feedback']: text,
+    history: [...(field?.history || []), {
+      score,
+      text,
+      at: nowIso(),
+      source: kind === 'coordinator' ? 'coordinator' : 'persoenlich',
+    }],
+  };
+}
+
 export function evaluateRun(config, id, { kind, score, text }) {
   if (!['coordinator', 'personal'].includes(kind)) throw new Error('Bewertungsart muss coordinator oder personal sein.');
   const value = Number.parseInt(score, 10);
@@ -241,19 +280,20 @@ export function evaluateRun(config, id, { kind, score, text }) {
   if (kind === 'coordinator' && clean.length < 10) {
     throw new Error('Die Coordinator-Bewertung braucht eine Begründung mit mindestens 10 Zeichen.');
   }
-  return updateRun(config, id, (run) => {
-    const field = run.evaluation[kind];
-    field.score = value;
-    if (kind === 'coordinator') field.rationale = clean;
-    else field.feedback = clean;
-    field.history.push({
-      score: value,
-      text: clean,
-      at: nowIso(),
-      source: kind === 'coordinator' ? 'coordinator' : 'persoenlich',
+  if (kind === 'personal' && (!fs.existsSync(runFile(config, id)) || fs.existsSync(personalFile(config, id)))) {
+    return withDirLock(runDir(config, id), () => {
+      const run = readAvailableRun(config, id);
+      if (!run) throw new Error(`Lauf nicht gefunden: ${id}`);
+      const personal = evaluationEntry(run.evaluation?.personal, kind, value, clean);
+      writeJsonAtomic(personalFile(config, id), personal);
+      return { ...run, evaluation: { ...run.evaluation, personal } };
     });
+  }
+  const run = updateRun(config, id, (run) => {
+    run.evaluation[kind] = evaluationEntry(run.evaluation[kind], kind, value, clean);
     return run;
   });
+  return withPersonalFeedback(config, run);
 }
 
 export function setRuleCheck(config, id, { verdict, evidence }) {
@@ -285,7 +325,7 @@ export function setFindings(config, id, { findings, violations, unknowns }) {
   });
 }
 
-export function listRuns(config, { includePublished = true } = {}) {
+export function listRuns(config, { includePublished = true, includePersonalFeedback = true } = {}) {
   const merged = new Map();
   if (includePublished) {
     const publishedRoot = config.resultsDir;
@@ -317,7 +357,8 @@ export function listRuns(config, { includePublished = true } = {}) {
       }
     }
   }
-  return [...merged.values()].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const runs = [...merged.values()].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  return includePersonalFeedback ? runs.map((run) => withPersonalFeedback(config, run)) : runs;
 }
 
 export function importResult(config, id, sourceDir, options = {}) {

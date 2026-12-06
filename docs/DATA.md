@@ -120,13 +120,14 @@ Ein vorbereiteter Lauf ist bereit für die Ausführung im T3-Chat. Der Status bl
 - `runnerPrompt` ist der Text, mit dem der Subagent gestartet wird: Regeln plus Aufgabe.
 - `ruleCheck.status` ist `unchecked`, `passed`, `violated` oder `unclear`.
 - `violated` und `unclear` brauchen eine Begründung. Jede Prüfung wird in `history` angehängt.
-- Der Hub zeigt einen Regelverstoß direkt auf der Ergebnis-Karte und im Detail.
+- Der Hub zeigt einen Regelverstoß direkt in der Laufzeile und im Detail.
 
 ### Bewertung
 
 - Beide Noten sind ganze Zahlen von 1 bis 100.
 - Coordinator-Note braucht eine Begründung von mindestens 10 Zeichen.
 - Persönliche Note und Feedback sind unabhängig.
+- Persönliche Bewertungen lassen sich auch im Hub eintragen. Wenn nur ein veröffentlichter Lauf vorliegt, speichert der Hub seine persönliche Bewertung in `.data/runs/<id>/personal.json`. Diese lokale Datei wird bei der Veröffentlichung nicht übernommen.
 - Jede Änderung wird in `history` mit Zeitpunkt, Wert und Text angehängt.
 - Fehlende Noten bleiben `null`, nicht 0.
 
