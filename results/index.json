@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-06T09:14:15.148Z",
+  "runs": [
+    {
+      "id": "20261205-210403-f1853d",
+      "createdAt": "2026-12-05T21:04:03.058Z",
+      "updatedAt": "2026-12-05T21:33:21.875Z",
+      "status": "completed",
+      "task": {
+        "file": "Terraria-Clone.md",
+        "title": "Terraria-Clone",
+        "excerpt": "Erstelle mir einen komplett funktionsfähigen Terraria-Klon, den ich im Browser spielen kann. Du hast keine genauen Voraussetzungen, es soll groß gut aussehen, du hast eine Handvoll von Skills zur Verfügung, die du…",
+        "sha256": "9f1db718fb991bbc4d62934da8045058c7f7a80d7856f5ab64b0f7c90dd7abc4"
+      },
+      "model": {
+        "provider": "opencode",
+        "model": "opencode/subq-savant-1.4-free",
+        "label": null,
+        "reasoning": [
+          {
+            "id": "variant",
+            "value": "max",
+            "declared": true
+          }
+        ],
+        "harness": "t3-code",
+        "runtimeMode": "full-access",
+        "verification": {
+          "status": "verified",
+          "source": "t3-orchestrator-capabilities",
+          "checkedAt": "2026-12-05T21:04:03.058Z"
+        }
+      },
+      "repetition": {
+        "index": 1,
+        "total": 1
+      },
+      "server": "benjaminshomeserver3060",
+      "scores": {
+        "coordinator": 88,
+        "personal": null
+      },
+      "published": true,
+      "rules": "instruction-only",
+      "ruleCheck": "violated"
+    },
+    {
+      "id": "20261205-210402-ebb4c0",
+      "createdAt": "2026-12-05T21:04:02.978Z",
+      "updatedAt": "2026-12-05T21:08:48.858Z",
+      "status": "completed",
+      "task": {
+        "file": "zwei-farben-webseite.md",
+        "title": "Webseite mit zwei Farben",
+        "excerpt": "Erstelle eine Webseite zu einem Thema deiner Wahl. Wähle dafür genau zwei Farben und gib ihre beiden HEX-Werte an. Die gesamte sichtbare Gestaltung darf ausschließlich diese beiden Farben verwenden: keine weiteren…",
+        "sha256": "74783776bd84953728c104c91345b7637b7fbf9193e234b742699a7579267ea4"
+      },
+      "model": {
+        "provider": "opencode",
+        "model": "opencode/subq-savant-1.4-free",
+        "label": null,
+        "reasoning": [
+          {
+            "id": "variant",
+            "value": "max",
+            "declared": true
+          }
+        ],
+        "harness": "t3-code",
+        "runtimeMode": "full-access",
+        "verification": {
+          "status": "verified",
+          "source": "t3-orchestrator-capabilities",
+          "checkedAt": "2026-12-05T21:04:02.978Z"
+        }
+      },
+      "repetition": {
+        "index": 1,
+        "total": 1
+      },
+      "server": "benjaminshomeserver3060",
+      "scores": {
+        "coordinator": 87,
+        "personal": null
+      },
+      "published": true,
+      "rules": "instruction-only",
+      "ruleCheck": "violated"
+    },
+    {
+      "id": "20261205-210402-14f2ac",
+      "createdAt": "2026-12-05T21:04:02.897Z",
+      "updatedAt": "2026-12-05T21:23:50.509Z",
+      "status": "completed",
+      "task": {
+        "file": "pixel-portraits.md",
+        "title": "Pixelporträts",
+        "excerpt": "Erstelle eine im Browser ausführbare Anwendung mit drei detaillierten, realistisch wirkenden Pixelporträts. Jedes Porträt zeigt einen leicht angewinkelten menschlichen Kopf mit Haaren und Gesicht in exakt 256 × 256…",
+        "sha256": "5e7809ce5b1d118377fc867e872ed73e42e39afcf2dfb58e5c7f2f0c3a78bc3f"
+      },
+      "model": {
+        "provider": "opencode",
+        "model": "opencode/subq-savant-1.4-free",
+        "label": null,
+        "reasoning": [
+          {
+            "id": "variant",
+            "value": "max",
+            "declared": true
+          }
+        ],
+        "harness": "t3-code",
+        "runtimeMode": "full-access",
+        "verification": {
+          "status": "verified",
+          "source": "t3-orchestrator-capabilities",
+          "checkedAt": "2026-12-05T21:04:02.897Z"
+        }
+      },
+      "repetition": {
+        "index": 1,
+        "total": 1
+      },
+      "server": "benjaminshomeserver3060",
+      "scores": {
+        "coordinator": 73,
+        "personal": null
+      },
+      "published": true,
+      "rules": "instruction-only",
+      "ruleCheck": "violated"
+    },
+    {
+      "id": "20261130-192134-369688",
+      "createdAt": "2026-11-30T19:21:34.431Z",
+      "updatedAt": "2026-11-30T19:30:51.063Z",
+      "status": "completed",
+      "task": {
+        "file": "zwei-farben-webseite.md",
+        "title": "Webseite mit zwei Farben",
+        "excerpt": "Erstelle eine Webseite zu einem Thema deiner Wahl. Wähle dafür genau zwei Farben und gib ihre beiden HEX-Werte an. Die gesamte sichtbare Gestaltung darf ausschließlich diese beiden Farben verwenden: keine weiteren…",
+        "sha256": "74783776bd84953728c104c91345b7637b7fbf9193e234b742699a7579267ea4"
+      },
+      "model": {
+        "provider": "opencode",
+        "model": "opencode-go/iceman-contributor-free",
+        "label": null,
+        "reasoning": [],
+        "harness": "t3-code",
+        "runtimeMode": "full-access",
+        "verification": {
+          "status": "verified",
+          "source": "t3-orchestrator-capabilities",
+          "checkedAt": "2026-11-30T19:21:34.431Z"
+        }
+      },
+      "repetition": {
+        "index": 1,
+        "total": 1
+      },
+      "server": "benjaminshomeserver3060",
+      "scores": {
+        "coordinator": 88,
+        "personal": null
+      },
+      "published": true,
+      "rules": "instruction-only",
+      "ruleCheck": "violated"
+    },
+    {
+      "id": "20261130-192134-496e05",
+      "createdAt": "2026-11-30T19:21:34.353Z",
+      "updatedAt": "2026-11-30T19:30:50.990Z",
+      "status": "completed",
+      "task": {
+        "file": "pixel-portraits.md",
+        "title": "Pixelporträts",
+        "excerpt": "Erstelle eine im Browser ausführbare Anwendung mit drei detaillierten, realistisch wirkenden Pixelporträts. Jedes Porträt zeigt einen leicht angewinkelten menschlichen Kopf mit Haaren und Gesicht in exakt 256 × 256…",
+        "sha256": "5e7809ce5b1d118377fc867e872ed73e42e39afcf2dfb58e5c7f2f0c3a78bc3f"
+      },
+      "model": {
+        "provider": "opencode",
+        "model": "opencode-go/iceman-contributor-free",
+        "label": null,
+        "reasoning": [],
+        "harness": "t3-code",
+        "runtimeMode": "full-access",
+        "verification": {
+          "status": "verified",
+          "source": "t3-orchestrator-capabilities",
+          "checkedAt": "2026-11-30T19:21:34.353Z"
+        }
+      },
+      "repetition": {
+        "index": 1,
+        "total": 1
+      },
+      "server": "benjaminshomeserver3060",
+      "scores": {
+        "coordinator": 64,
+        "personal": null
+      },
+      "published": true,
+      "rules": "instruction-only",
+      "ruleCheck": "violated"
+    }
+  ]
+}

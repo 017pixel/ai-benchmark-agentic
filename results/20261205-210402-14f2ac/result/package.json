@@ -1,0 +1,13 @@
+{
+  "name": "pixelportraits",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Drei handgezeichnete Pixelporträts, gerendert auf 256 × 256 Raster.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node scripts/smoke.mjs",
+    "render": "node scripts/render.mjs"
+  }
+}

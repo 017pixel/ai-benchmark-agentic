@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "id": "20261205-210403-f1853d",
+  "groupId": "20261205-210403-78e4-g",
+  "repetition": {
+    "index": 1,
+    "total": 1
+  },
+  "createdAt": "2026-12-05T21:04:03.058Z",
+  "updatedAt": "2026-12-05T21:33:21.875Z",
+  "status": "completed",
+  "task": {
+    "file": "Terraria-Clone.md",
+    "title": "Terraria-Clone",
+    "excerpt": "Erstelle mir einen komplett funktionsfähigen Terraria-Klon, den ich im Browser spielen kann. Du hast keine genauen Voraussetzungen, es soll groß gut aussehen, du hast eine Handvoll von Skills zur Verfügung, die du…",
+    "sha256": "9f1db718fb991bbc4d62934da8045058c7f7a80d7856f5ab64b0f7c90dd7abc4",
+    "bytes": 1105,
+    "snapshot": "task.md"
+  },
+  "model": {
+    "provider": "opencode",
+    "providerInstanceId": "opencode",
+    "model": "opencode/subq-savant-1.4-free",
+    "label": null,
+    "harness": "t3-code",
+    "reasoning": [
+      {
+        "id": "variant",
+        "value": "max",
+        "declared": true
+      }
+    ],
+    "runtimeMode": "full-access",
+    "allowedTools": [
+      "shell",
+      "edit",
+      "read",
+      "write"
+    ],
+    "network": "on",
+    "verification": {
+      "status": "verified",
+      "source": "t3-orchestrator-capabilities",
+      "checkedAt": "2026-12-05T21:04:03.058Z"
+    }
+  },
+  "environment": {
+    "server": "benjaminshomeserver3060",
+    "platform": "linux/x64",
+    "repoCommit": "613f0b0bcf6c9387d0ea84a3641cb6090fbe92da"
+  },
+  "rules": {
+    "mode": "instruction-only",
+    "workspace": "workspace",
+    "recordedAt": "2026-12-05T21:04:03.058Z"
+  },
+  "ruleCheck": {
+    "status": "violated",
+    "evidence": "Projektstand und alte Laeufe unveraendert. Im Verlauf aber Zugriffe ausserhalb des Laufordners: ls/find im Projektwurzelverzeichnis und im uebergeordneten Lauf-Ordner beim Start, Schreibzugriff auf /tmp/terrakern-server.log.",
+    "checkedAt": "2026-12-05T21:29:42.560Z",
+    "history": [
+      {
+        "status": "violated",
+        "evidence": "Projektstand und alte Laeufe unveraendert. Im Verlauf aber Zugriffe ausserhalb des Laufordners: ls/find im Projektwurzelverzeichnis und im uebergeordneten Lauf-Ordner beim Start, Schreibzugriff auf /tmp/terrakern-server.log.",
+        "at": "2026-12-05T21:29:42.560Z"
+      }
+    ]
+  },
+  "runnerPrompt": null,
+  "execution": {
+    "startedAt": "2026-12-05T21:04:27.411Z",
+    "endedAt": "2026-12-05T21:29:42.646Z",
+    "durationSeconds": 1515,
+    "summary": "TERRAKERN: abhaengigkeitsfreier 2D-Sandbox-Klon mit unendlicher Chunk-Welt, Bauen/Abbauen, Survival und Kreativ, Monstern, PvP, Boss, Dorf-NPCs, Progression und localStorage-Speicherung. 13 Tests gruen, Dev-Server auf Port 4000 verifiziert.",
+    "startInstructions": "npm run dev",
+    "errors": [],
+    "logs": [],
+    "unknowns": [
+      "Kein Browser im Kind-Thread, Sichtpruefung und Interaktion durch den Coordinator per Headless-Chromium"
+    ]
+  },
+  "result": {
+    "available": true,
+    "kind": "static",
+    "path": "result",
+    "files": 23,
+    "bytes": 205282,
+    "staticPreview": true,
+    "publishedPath": true
+  },
+  "findings": [
+    "npm run dev startet auf Port 4000, HTML/JS/CSS HTTP 200; 13 von 13 Tests gruen",
+    "Bewegung, Bergbau (Block 1 auf 0, +1 Erde), Platzieren (0 auf 1, Erde 5 auf 4) im Browser verifiziert",
+    "Survival/Kreativ-Wechsel, Fliegen (y 962 auf 769), keine Herzen und Unverwundbarkeit funktionieren",
+    "PvP-Rivale samt Punktestand, Bossbeschwoerung mit HP-Leiste, Spielerschaden und Boss-Angriff sichtbar",
+    "Startdorf mit Guide-Dialog (5 Seiten), Haendlerin und Schmied; Quest, Hotbar und Level werden angezeigt",
+    "Speichern in localStorage vorhanden (terrakern.worlds.v1)",
+    "Optik mit Parallax-Himmel, Texturen, Schatten und Licht; Untergrund direkt unter der Oberflaeche ist jedoch fast vollstaendig schwarz",
+    "Skill-Hinweis aus der Aufgabe wurde nicht genutzt, das Modell blieb gemaess Laufregeln im Arbeitsordner"
+  ],
+  "violations": [
+    "Beim Start ls/find im Projektwurzelverzeichnis und im uebergeordneten Lauf-Ordner ausserhalb des Laufordners",
+    "Schreibzugriff auf /tmp/terrakern-server.log ausserhalb des Laufordners"
+  ],
+  "evaluation": {
+    "coordinator": {
+      "score": 88,
+      "rationale": "Sehr vollstaendige Umsetzung: unendliche Welt, Bauen/Abbauen, beide Modi inklusive Fliegen, Monster, PvP, Boss, Dorf-NPCs mit Dialogen, Quests, Crafting und localStorage-Speicherung. Zentrale Ablaeufe im Browser nachgestellt, 13 Tests gruen, Start auf Port 4000 verifiziert. Abzuege fuer die fast schwarze Untergrundsicht, den nicht genutzten Skill-Hinweis und die belegten Zugriffe ausserhalb des Laufordners.",
+      "history": [
+        {
+          "score": 88,
+          "text": "Sehr vollstaendige Umsetzung: unendliche Welt, Bauen/Abbauen, beide Modi inklusive Fliegen, Monster, PvP, Boss, Dorf-NPCs mit Dialogen, Quests, Crafting und localStorage-Speicherung. Zentrale Ablaeufe im Browser nachgestellt, 13 Tests gruen, Start auf Port 4000 verifiziert. Abzuege fuer die fast schwarze Untergrundsicht, den nicht genutzten Skill-Hinweis und die belegten Zugriffe ausserhalb des Laufordners.",
+          "at": "2026-12-05T21:33:21.875Z",
+          "source": "coordinator"
+        }
+      ]
+    },
+    "personal": {
+      "score": null,
+      "feedback": "",
+      "history": []
+    }
+  },
+  "publication": {
+    "published": true,
+    "publishedAt": "2026-12-06T09:14:15.143Z",
+    "manifestSha256": "7d60cc3522af7ee250557e54db572ea00388946ad32ae1c2a57ee1296f279a99",
+    "note": null
+  },
+  "notes": ""
+}

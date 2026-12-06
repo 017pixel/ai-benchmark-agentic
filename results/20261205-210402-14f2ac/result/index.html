@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pixelporträts</title>
+    <meta name="description" content="Drei detaillierte Pixelporträts auf einem 256 × 256-Raster: ein Mann, eine Frau und Albert Einstein." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="masthead">
+        <div class="masthead-text">
+          <h1>Pixelporträts</h1>
+          <p class="lede">Drei Gesichter, Pixel für Pixel auf ein 256 × 256-Raster gezeichnet.</p>
+        </div>
+        <p class="index" aria-hidden="true">01 – 03</p>
+      </header>
+
+      <section class="gallery" id="gallery" aria-label="Porträts"></section>
+
+      <footer class="footer">
+        <p>Jedes Porträt misst exakt 256 × 256 Pixel.</p>
+        <p>Klick auf ein Bild öffnet die große Ansicht.</p>
+      </footer>
+    </main>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Porträt in großer Ansicht">
+      <div class="lightbox-bar">
+        <div class="lightbox-title">
+          <p id="lightbox-name">Porträt</p>
+          <p class="lightbox-meta" id="lightbox-meta">256 × 256</p>
+        </div>
+        <div class="lightbox-actions">
+          <button type="button" class="icon-button" id="prev" aria-label="Vorheriges Porträt">←</button>
+          <button type="button" class="icon-button" id="next" aria-label="Nächstes Porträt">→</button>
+          <button type="button" class="icon-button close" id="close" aria-label="Schließen">×</button>
+        </div>
+      </div>
+      <div class="lightbox-image">
+        <canvas id="lightbox-canvas" width="256" height="256"></canvas>
+      </div>
+    </dialog>
+
+    <noscript>Für die Porträts wird JavaScript benötigt.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

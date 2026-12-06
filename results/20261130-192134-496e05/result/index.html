@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixelporträts</title>
+    <meta name="description" content="Drei detaillierte Pixelporträts in 256 × 256 Pixeln: Mann, Frau und Albert Einstein." />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <p class="meta">Drei Porträts, je 256 × 256 Pixel</p>
+        <h1>Pixelporträts</h1>
+        <p class="lede">Drei Köpfe, leicht angewinkelt, Pixel für Pixel gezeichnet. Jedes Porträt wird vergrößert dargestellt, damit die einzelnen Pixel klar erkennbar bleiben.</p>
+      </header>
+
+      <main class="gallery" aria-label="Porträtgalerie">
+        <figure class="card">
+          <div class="frame">
+            <canvas id="portrait-man" width="256" height="256" aria-label="Pixelporträt eines Mannes"></canvas>
+          </div>
+          <figcaption class="caption">
+            <div>
+              <h2>Mann</h2>
+              <p>Kurzes Haar, Bartschatten und warmer Hautton im seitlichen Licht.</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <figure class="card">
+          <div class="frame">
+            <canvas id="portrait-woman" width="256" height="256" aria-label="Pixelporträt einer Frau"></canvas>
+          </div>
+          <figcaption class="caption">
+            <div>
+              <h2>Frau</h2>
+              <p>Langes dunkles Haar, klare Gesichtszüge und sanfte Schattierung.</p>
+            </div>
+          </figcaption>
+        </figure>
+
+        <figure class="card">
+          <div class="frame">
+            <canvas id="portrait-einstein" width="256" height="256" aria-label="Pixelporträt von Albert Einstein"></canvas>
+          </div>
+          <figcaption class="caption">
+            <div>
+              <h2>Albert Einstein</h2>
+              <p>Wildes weißes Haar, Schnurrbart und ein nachdenklicher Blick.</p>
+            </div>
+          </figcaption>
+        </figure>
+      </main>
+
+      <footer class="footer">
+        <p>Zur Laufzeit auf einem 256×256-Canvas gezeichnet.</p>
+      </footer>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

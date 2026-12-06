@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261205-210402-14f2ac",
+  "generatedAt": "2026-12-06T09:14:14.949Z",
+  "files": [
+    {
+      "path": "AUFGABE.md",
+      "bytes": 497,
+      "sha256": "5e7809ce5b1d118377fc867e872ed73e42e39afcf2dfb58e5c7f2f0c3a78bc3f"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1923,
+      "sha256": "9c8268e2dc4c1ca9fb22bf4a52f4a8c818c1754e95d9e2b2761e6428b5389bc7"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 191,
+      "sha256": "4a632ef8bfbc7edae30d6eacac1f6177c24afc102bb0b206d5c751a0b2e0ad56"
+    },
+    {
+      "path": "package.json",
+      "bytes": 342,
+      "sha256": "9797afb961d939d7498715397f03cbe6e27d93de56b9cf8be481c1cc586f441e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2010,
+      "sha256": "0fa844660d4e12ca47fbf40b01a40ce7576134291a27af594ff3e0265cb7fbe8"
+    },
+    {
+      "path": "REGELN.md",
+      "bytes": 682,
+      "sha256": "fd0274bd531cec9c8f76814ef2ecf7771149ba16d4c313d5bc77f7d39bb54975"
+    },
+    {
+      "path": "scripts/render.mjs",
+      "bytes": 4235,
+      "sha256": "082505af03ab9efee9fc519d69153927de195738a7ef14761ae7b6283fc5be49"
+    },
+    {
+      "path": "scripts/smoke.mjs",
+      "bytes": 2385,
+      "sha256": "dd0d0560c761dc6df647f586b6d89307fdc0c507e93d2c3840053f03aaf5994d"
+    },
+    {
+      "path": "server.mjs",
+      "bytes": 1978,
+      "sha256": "8de5afccc156aa5291a2c8bc22396ecf11dedcff66e8837c581cc1b4ef4f287a"
+    },
+    {
+      "path": "src/engine.js",
+      "bytes": 6989,
+      "sha256": "123e27ccca36db238c59f1fc8519fd3dfc9d8facb766207cc95881b7d6d55179"
+    },
+    {
+      "path": "src/face-kit.js",
+      "bytes": 14075,
+      "sha256": "e83d2175c0477305af4124c037a5e463c16294d7e0912226778d63aaf8de17a6"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 2504,
+      "sha256": "fd2910688f72e5fc92d0e24e86bdbbe48f6f9659f920ab7d383c5b2580cce793"
+    },
+    {
+      "path": "src/portraits/einstein.js",
+      "bytes": 9616,
+      "sha256": "65f2ae0ddf2525e4ea0db9f654128031f1ee3b2930021c59497a90be7557c876"
+    },
+    {
+      "path": "src/portraits/man.js",
+      "bytes": 7981,
+      "sha256": "396ef7c8ecd90e36a77e28b08056e2e73770a606d5df5795e3e27e9d451db008"
+    },
+    {
+      "path": "src/portraits/woman.js",
+      "bytes": 6856,
+      "sha256": "49b6b3296bb585f174abe233e6fba81db8925d37000e592b93c0a1e5c07e13f3"
+    },
+    {
+      "path": "src/portraits.js",
+      "bytes": 372,
+      "sha256": "7858ed80919ed407c426470316dcc6987f184deb7771dd6f27554545d45b5424"
+    },
+    {
+      "path": "src/style.css",
+      "bytes": 5159,
+      "sha256": "6cf51da3806922474236e38357b7b8736f741fe04202605bea101923a3906ee9"
+    }
+  ],
+  "bytes": 67795
+}

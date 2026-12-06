@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261130-192134-369688",
+  "generatedAt": "2026-11-30T19:31:02.925Z",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 8395,
+      "sha256": "cbd8a72de8f8956b05f938f79f7cf5299505e994ebcb293d322f507b504e270d"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 197,
+      "sha256": "5bdf0cb2a149192227ad217f86bd6afba084fd99203724ab678be51feb5f5458"
+    },
+    {
+      "path": "package.json",
+      "bytes": 176,
+      "sha256": "37aadfeba9dd68e4cdd394715eb16743183422459f52863dec45db5636c10593"
+    },
+    {
+      "path": "server.mjs",
+      "bytes": 1502,
+      "sha256": "8761abc16c6e1c0f7741e255abccdc050fb586d3e754b11324013246d29c4e38"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 7423,
+      "sha256": "a2c2e43cc003850751e01ab71baa41f418e3d6349a9d56b07f1a888a5c71a048"
+    }
+  ],
+  "bytes": 17693
+}

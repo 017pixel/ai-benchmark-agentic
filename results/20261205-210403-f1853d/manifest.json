@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261205-210403-f1853d",
+  "generatedAt": "2026-12-06T09:14:15.144Z",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 30,
+      "sha256": "8ffe9de56bd30c1a95cd945262d6e3ac355ada4111551dde41f67851b9f1fc55"
+    },
+    {
+      "path": "AUFGABE.md",
+      "bytes": 1105,
+      "sha256": "9f1db718fb991bbc4d62934da8045058c7f7a80d7856f5ab64b0f7c90dd7abc4"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1186,
+      "sha256": "9dac5538203a7d1f554c9226b5e451a21287befa4e60fed60f774086d15b74c8"
+    },
+    {
+      "path": "package.json",
+      "bytes": 279,
+      "sha256": "9d7d0ea1b5d2f8e756ebe3008d499606f6a6871cd86ef4cc8360226d8ad114c2"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3732,
+      "sha256": "c358dde0c6e8b91ee35cf8080b44857d1c699a0fe068ffcae1999ef0db8f1bec"
+    },
+    {
+      "path": "REGELN.md",
+      "bytes": 682,
+      "sha256": "a2093487062a63d7e8531774dbcf6449c9e58554e960a632ae0d00bdeceefb06"
+    },
+    {
+      "path": "server.mjs",
+      "bytes": 2261,
+      "sha256": "2d12fc4849d10142970f54b7c06293b1d7ea8f851d9654ebe8eeb0f5ee4e6ec6"
+    },
+    {
+      "path": "src/art.js",
+      "bytes": 21252,
+      "sha256": "94f105ac74b44ea5d7d05b5bc9a097419b92ba533810951490b041c64ed0c173"
+    },
+    {
+      "path": "src/audio.js",
+      "bytes": 4286,
+      "sha256": "53ba92bdfc1ece265d172e008eae19083133f2f678e672cda82b1c43572f2803"
+    },
+    {
+      "path": "src/entities.js",
+      "bytes": 23814,
+      "sha256": "f0ea8f7aad7c85f0a96ac69b275204ec1c8fd7621e1e4b33c3e496b56014f5c0"
+    },
+    {
+      "path": "src/game.js",
+      "bytes": 38112,
+      "sha256": "d047b3cb8a75fbf8d77128285971a459edf70b2ff6898bc2ac844d2a23fac71a"
+    },
+    {
+      "path": "src/input.js",
+      "bytes": 2421,
+      "sha256": "34519eef82f370733f8fffb8bcd2d206f532b60403621d795e5408189d33c284"
+    },
+    {
+      "path": "src/items.js",
+      "bytes": 6004,
+      "sha256": "bf5a2218be7beb59953d8ab3a67355cdf8b4f53555a13fde0070cc495eccaee7"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 1207,
+      "sha256": "d30dd07d15eb6ce4f51b1bc1cfb743e537a794e6b75ecd3241096cb9fe2d93e1"
+    },
+    {
+      "path": "src/render.js",
+      "bytes": 35280,
+      "sha256": "aceb0e765bda069cc95db737be5c662b794822b7ca28b1b69202c1982f18e70a"
+    },
+    {
+      "path": "src/save.js",
+      "bytes": 1735,
+      "sha256": "0023a1e56ac3d0062269f9e0b66ac695eff3186c53abfc3c59569b4d4feafc69"
+    },
+    {
+      "path": "src/tiles.js",
+      "bytes": 2826,
+      "sha256": "d68c04b99725a53acf7a5ef4d61ec92f81bfdb7fea4df19db7eb7e53faba08a8"
+    },
+    {
+      "path": "src/ui.js",
+      "bytes": 28376,
+      "sha256": "2ac0f95ca0b67e1d2c7710d373fc3442e8f385f4e54577dfb8f7fe4175810343"
+    },
+    {
+      "path": "src/util.js",
+      "bytes": 3822,
+      "sha256": "d6f199e163d0b3dd382a203e127ab7e15f861708ff123705b71280e7fa1314c5"
+    },
+    {
+      "path": "src/world.js",
+      "bytes": 14115,
+      "sha256": "83b704d64f66dca39dbcbb4142422349988f5c44c6d17abaa9b412a8c84c06da"
+    },
+    {
+      "path": "style.css",
+      "bytes": 524,
+      "sha256": "4b97d3370a8c8ca6e2623829d817ae8ecb8c75c7dfb6f860ce51b401c84ac6f6"
+    },
+    {
+      "path": "test/game.test.mjs",
+      "bytes": 8015,
+      "sha256": "aa29459de88e77e953d2bd2415f3987864581c22dc3b9d990a410db64bfefdd0"
+    },
+    {
+      "path": "test/render.test.mjs",
+      "bytes": 4218,
+      "sha256": "21329b1fbe08af2dd34cd55a6ed97aa6804d664855cd24632ab94278102b5057"
+    }
+  ],
+  "bytes": 205282
+}

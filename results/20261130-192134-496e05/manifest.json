@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261130-192134-496e05",
+  "generatedAt": "2026-11-30T19:31:02.832Z",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 2286,
+      "sha256": "744d79e89e78dad70450a43df7fa3ad987607fb7ad086be801ff30396a65cb1b"
+    },
+    {
+      "path": "main.js",
+      "bytes": 70,
+      "sha256": "8ebabfdb476ee7a9146a482c4458a18911f68232bc6bec6ccd4308144f562d1f"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 191,
+      "sha256": "44ebdddcd1cd8f12e671554a9ad312a25759b10d4feade0d9fbb9334639b1e51"
+    },
+    {
+      "path": "package.json",
+      "bytes": 141,
+      "sha256": "0d128abf07b437a5a874ffae22340af703ff1da3d295c57d42a5eebd58072ab2"
+    },
+    {
+      "path": "portraits.js",
+      "bytes": 27895,
+      "sha256": "a33058164d5866809a6cf279bc998d564f11680a4e4d9477772d564be17e5750"
+    },
+    {
+      "path": "server.mjs",
+      "bytes": 1364,
+      "sha256": "29d366854fa19921e15d4d7abb2199ee4c682620f0975f65d6ac516897048d91"
+    },
+    {
+      "path": "style.css",
+      "bytes": 2531,
+      "sha256": "31949a0f1c99cda4fde13e33450b609950b36e75b72748f4373f71061069d5e4"
+    }
+  ],
+  "bytes": 34478
+}

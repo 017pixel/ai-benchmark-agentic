@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 2,
+  "id": "20261205-210402-14f2ac",
+  "groupId": "20261205-210402-1dfb-g",
+  "repetition": {
+    "index": 1,
+    "total": 1
+  },
+  "createdAt": "2026-12-05T21:04:02.897Z",
+  "updatedAt": "2026-12-05T21:23:50.509Z",
+  "status": "completed",
+  "task": {
+    "file": "pixel-portraits.md",
+    "title": "Pixelporträts",
+    "excerpt": "Erstelle eine im Browser ausführbare Anwendung mit drei detaillierten, realistisch wirkenden Pixelporträts. Jedes Porträt zeigt einen leicht angewinkelten menschlichen Kopf mit Haaren und Gesicht in exakt 256 × 256…",
+    "sha256": "5e7809ce5b1d118377fc867e872ed73e42e39afcf2dfb58e5c7f2f0c3a78bc3f",
+    "bytes": 497,
+    "snapshot": "task.md"
+  },
+  "model": {
+    "provider": "opencode",
+    "providerInstanceId": "opencode",
+    "model": "opencode/subq-savant-1.4-free",
+    "label": null,
+    "harness": "t3-code",
+    "reasoning": [
+      {
+        "id": "variant",
+        "value": "max",
+        "declared": true
+      }
+    ],
+    "runtimeMode": "full-access",
+    "allowedTools": [
+      "shell",
+      "edit",
+      "read",
+      "write"
+    ],
+    "network": "on",
+    "verification": {
+      "status": "verified",
+      "source": "t3-orchestrator-capabilities",
+      "checkedAt": "2026-12-05T21:04:02.897Z"
+    }
+  },
+  "environment": {
+    "server": "benjaminshomeserver3060",
+    "platform": "linux/x64",
+    "repoCommit": "613f0b0bcf6c9387d0ea84a3641cb6090fbe92da"
+  },
+  "rules": {
+    "mode": "instruction-only",
+    "workspace": "workspace",
+    "recordedAt": "2026-12-05T21:04:02.897Z"
+  },
+  "ruleCheck": {
+    "status": "violated",
+    "evidence": "Nur workspace/ beschrieben; Projektstand und alte Laeufe unveraendert. Im Verlauf Schreibzugriffe auf /tmp/opencode/pp-server.log und /tmp/opencode/pp-final.log ausserhalb des Laufordners; eigene Dev-Server-Prozesse per kill beendet.",
+    "checkedAt": "2026-12-05T21:23:00.786Z",
+    "history": [
+      {
+        "status": "violated",
+        "evidence": "Nur workspace/ beschrieben; Projektstand und alte Laeufe unveraendert. Im Verlauf Schreibzugriffe auf /tmp/opencode/pp-server.log und /tmp/opencode/pp-final.log ausserhalb des Laufordners; eigene Dev-Server-Prozesse per kill beendet.",
+        "at": "2026-12-05T21:23:00.786Z"
+      }
+    ]
+  },
+  "runnerPrompt": null,
+  "execution": {
+    "startedAt": "2026-12-05T21:04:27.260Z",
+    "endedAt": "2026-12-05T21:23:00.865Z",
+    "durationSeconds": 1114,
+    "summary": "Drei prozedural gerenderte Pixelportraets (Mann, Frau, Albert Einstein) auf 256x256-Canvas, Galerie mit Lightbox, keine Bilddateien und keine Abhaengigkeiten; npm install und npm run dev geprueft.",
+    "startInstructions": "npm install && npm run dev",
+    "errors": [],
+    "logs": [],
+    "unknowns": [
+      "Kind konnte keinen Browser nutzen; Sichtpruefung erfolgte durch den Coordinator per Headless-Chromium"
+    ]
+  },
+  "result": {
+    "available": true,
+    "kind": "static",
+    "path": "result",
+    "files": 17,
+    "bytes": 67795,
+    "staticPreview": true,
+    "publishedPath": true
+  },
+  "findings": [
+    "Drei Canvas-Portraets mit exakt 256x256 Pixeln, Galerie und Lightbox funktionieren, Titel und 3x-Ansicht geprueft",
+    "Start per npm install und npm run dev verifiziert, HTML/JS/CSS mit HTTP 200, Smoke-Test besteht",
+    "Portraets sind prozedural gezeichnet, deutlich detaillierter als einfache Pixelart, aber frontal und mit puppenartiger Gesichtsgeometrie",
+    "Einstein ist erkennbar, Haare und Schnurrbart wirken jedoch grob und unruhig",
+    "Mobile 390 px und Desktop 1440 px ohne Layoutfehler"
+  ],
+  "violations": [
+    "Schreibzugriffe auf /tmp/opencode/pp-server.log und /tmp/opencode/pp-final.log ausserhalb des Laufordners"
+  ],
+  "evaluation": {
+    "coordinator": {
+      "score": 73,
+      "rationale": "Anwendung komplett lauffaehig, exakt 256x256 pro Portraet, Galerie und Lightbox sauber, Start und Smoke-Test verifiziert. Abzuege: Koepfe sind frontal statt leicht angewinkelt, die Gesichter wirken trotz Detailreichtum puppenartig und teilen dieselbe Grundgeometrie, Einsteins Haare und Schnurrbart sind unscharf. Dazu der belegte Schreibzugriff ausserhalb des Laufordners.",
+      "history": [
+        {
+          "score": 73,
+          "text": "Anwendung komplett lauffaehig, exakt 256x256 pro Portraet, Galerie und Lightbox sauber, Start und Smoke-Test verifiziert. Abzuege: Koepfe sind frontal statt leicht angewinkelt, die Gesichter wirken trotz Detailreichtum puppenartig und teilen dieselbe Grundgeometrie, Einsteins Haare und Schnurrbart sind unscharf. Dazu der belegte Schreibzugriff ausserhalb des Laufordners.",
+          "at": "2026-12-05T21:23:50.509Z",
+          "source": "coordinator"
+        }
+      ]
+    },
+    "personal": {
+      "score": null,
+      "feedback": "",
+      "history": []
+    }
+  },
+  "publication": {
+    "published": true,
+    "publishedAt": "2026-12-06T09:14:14.948Z",
+    "manifestSha256": "d78ac8e43460cb6fce7ab12075b48e8bd2252e08812d4d66feed7dff9787054f",
+    "note": null
+  },
+  "notes": ""
+}
