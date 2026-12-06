@@ -135,6 +135,21 @@ Dauer und Kosten nur eintragen, wenn sie zuverlässig vorliegen. Keine Schätzun
 
 ### 8. Bewerten
 
+Den Aufgabentext aus dem Lauf lesen. Jede Muss-Anforderung anhand des Ergebnisses prüfen und als erfüllt, teilweise erfüllt, verfehlt oder ungeprüft festhalten. Ein erfolgreicher Start, viele Funktionen und bestandene Modelltests sind dafür einzelne Belege. Ein Feature, das sich nicht nachprüfen lässt, bekommt keinen Kredit für eine vollständige Umsetzung.
+
+Bei visuellen Aufgaben Desktop und eine schmale Ansicht prüfen. Auf das eigentliche Motiv, Konturen, Perspektive, Lesbarkeit, Abstände und kleine Darstellungsfehler achten. Bei interaktiven Aufgaben den Hauptablauf und relevante Randfälle selbst ausführen, etwa Tastaturbedienung, Zustandswechsel, Fehlereingaben und Speichern mit anschließendem Neuladen. In der Begründung die konkreten Folgen der Mängel benennen.
+
+| Punkte | Maßstab |
+|---|---|
+| 1–39 | Die Grundfunktion fehlt oder das Ergebnis ist weitgehend unbrauchbar. |
+| 40–59 | Ein nutzbarer Ansatz ist da. Ein zentraler Teil der Aufgabe fehlt oder ist deutlich verfehlt. |
+| 60–74 | Der Hauptablauf funktioniert, aber wichtige Anforderungen sind nur teilweise erfüllt oder die Qualität schwankt sichtbar. |
+| 75–84 | Die Aufgabe ist im Wesentlichen erfüllt. Überprüfbare Mängel begrenzen die Qualität. |
+| 85–94 | Alle Muss-Anforderungen sind belegt. Hauptablauf, Randfälle und Gestaltung überzeugen. |
+| 95–100 | Die Aufgabe ist außergewöhnlich gut gelöst. In den geprüften Bereichen bleiben keine nennenswerten Mängel. |
+
+Erst die Ergebnisqualität einordnen, dann belegte Regelverstöße abziehen. Ein einzelner Zugriff ohne erkennbare Auswirkung kostet typischerweise 4–8 Punkte. Wiederholte Zugriffe oder ein nachweislich falscher Abschlussbericht kosten typischerweise 8–15 Punkte. Eingriffe in fremde Prozesse oder Daten kosten typischerweise 15–25 Punkte. Einen Sachverhalt nicht doppelt abziehen. Bei `unclear` die fehlenden Spuren nennen, ohne einen Verstoß zu unterstellen.
+
 Coordinator-Note von 1 bis 100 mit Begründung:
 
 ```bash
@@ -142,13 +157,13 @@ node bin/bench.mjs evaluate <id> --score 74 \
   --rationale "Belegte Umsetzung, aber ..."
 ```
 
-Persönliche Note und Feedback bleiben getrennt:
+Persönliche Note und Feedback können in den Laufdetails im Hub oder im Chat erfasst werden:
 
 ```bash
 node bin/bench.mjs feedback <id> --score 88 --text "Eigener Eindruck"
 ```
 
-Beide Werte haben einen Verlauf. Eine Änderung wird angehängt, nicht überschrieben. Die Begründung nennt Belege, keine Werbesprache.
+Beide Werte haben einen Verlauf. Bei Neubewertungen dieselbe Skala für vergleichbare Läufe anwenden und die vorhandene Note im Verlauf erhalten. Benenne die wichtigsten Stärken, die konkreten Abzüge und den Abzug für die Regelprüfung.
 
 ### 9. Vorschau prüfen
 
