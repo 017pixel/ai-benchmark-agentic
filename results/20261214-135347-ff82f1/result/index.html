@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Benjamin Becker – KI-Projekte und Web-Apps</title>
+    <meta
+      name="description"
+      content="Benjamin Becker (017pixel) aus Deutschland baut lokale KI-Architekturen, Fitness-PWAs und Werkzeuge für Entwickler. Projekte auf GitHub ansehen."
+    />
+    <meta property="og:title" content="Benjamin Becker – 017pixel" />
+    <meta
+      property="og:description"
+      content="CHAPPiE, DailyQuest, Wrapt und Sandbox-Zerstörer: echte Projekte eines 15-jährigen Entwicklers aus Deutschland."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://avatars.githubusercontent.com/u/201486240?v=4" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%233fb950'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='%230d1117'%3EB%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#projekte">Zum Inhalt springen</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="wordmark" href="#top">Benjamin Becker</a>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+          <a href="#projekte">Projekte</a>
+          <a href="#ueber-mich">Über mich</a>
+          <a href="#ziele">Ziele</a>
+        </nav>
+        <a class="button button-primary" href="https://github.com/017pixel" target="_blank" rel="noreferrer">
+          GitHub ansehen
+        </a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap" aria-labelledby="hero-heading">
+        <div class="hero-copy">
+          <h1 id="hero-heading">Ich baue KI zum Anfassen</h1>
+          <p class="hero-lead">
+            15 Jahre alt, aus Deutschland, mit öffentlichen Projekten auf GitHub – von
+            lokaler KI-Architektur bis zur Fitness-PWA mit Preis bei Jugend forscht.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#projekte">Projekte ansehen</a>
+            <a class="text-link" href="https://github.com/017pixel" target="_blank" rel="noreferrer">
+              github.com/017pixel
+            </a>
+          </div>
+          <dl class="hero-facts" aria-label="Zahlen aus dem GitHub-Profil">
+            <div>
+              <dt>Öffentliche Repos</dt>
+              <dd>24</dd>
+            </div>
+            <div>
+              <dt>Follower</dt>
+              <dd>19</dd>
+            </div>
+            <div>
+              <dt>Wichtigster Preis</dt>
+              <dd>Jugend forscht, Platz 1 regional</dd>
+            </div>
+          </dl>
+        </div>
+        <figure class="hero-figure">
+          <img
+            src="https://avatars.githubusercontent.com/u/201486240?v=4"
+            alt="Profilbild von Benjamin Becker auf GitHub"
+            width="460"
+            height="460"
+            fetchpriority="high"
+          />
+          <figcaption>
+            Benjamin Becker, bekannt als
+            <a href="https://github.com/017pixel" target="_blank" rel="noreferrer">017pixel</a>
+            auf GitHub.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="wrap section" id="projekte" aria-labelledby="projekte-heading">
+        <div class="section-head">
+          <h2 id="projekte-heading">Projekte</h2>
+          <p>
+            Sieben Projekte, die zeigen, wie ich arbeite: erst etwas bauen, das läuft,
+            dann so lange verbessern, bis es wirklich nützlich ist. Suche oder filtere
+            nach Bereich, öffne ein Projekt für Details und die Links zum Code.
+          </p>
+        </div>
+
+        <div class="controls">
+          <div class="filters" role="group" aria-label="Projekte filtern">
+            <button type="button" class="filter is-active" data-filter="alle" aria-pressed="true">Alle</button>
+            <button type="button" class="filter" data-filter="ki" aria-pressed="false">KI</button>
+            <button type="button" class="filter" data-filter="web" aria-pressed="false">Web-Apps</button>
+            <button type="button" class="filter" data-filter="experiment" aria-pressed="false">Experimente</button>
+          </div>
+          <div class="search-field">
+            <label for="project-search">Projekte suchen</label>
+            <input
+              id="project-search"
+              type="search"
+              placeholder="Name oder Stichwort, zum Beispiel KI oder Fitness"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+        <div class="project-list" id="project-list"></div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <p>Kein Projekt passt zu dieser Suche.</p>
+          <button type="button" class="button button-quiet" id="reset-filters">Filter zurücksetzen</button>
+        </div>
+      </section>
+
+      <section class="band" id="ueber-mich" aria-labelledby="about-heading">
+        <div class="wrap about-grid">
+          <div>
+            <h2 id="about-heading">Über mich</h2>
+            <p class="statement">
+              Ich mache aus experimentellen Ideen echte, nutzbare Software – und teile
+              den Code öffentlich auf GitHub.
+            </p>
+          </div>
+          <div class="about-text">
+            <p>
+              Laut meinem GitHub-Profil beschäftige ich mich mit KI-Ethik, KI-Entwicklung
+              und dem Bau kostenloser Werkzeuge. Mein größtes Projekt, CHAPPiE, ist der
+              Versuch, eine Simulation eines denkenden Lebewesens zu schaffen: mit
+              Gedächtnis, Emotionen, Reasoning und autonomem Lernen, lokal statt nur in
+              der Cloud.
+            </p>
+            <p>
+              Daneben baue ich Alltags-Werkzeuge wie DailyQuest, eine gamifizierte
+              Fitness-PWA, und Wrapt, eine selbst gehostete Entwicklungs-Workbench im
+              Browser. Die Arbeiten reichen von Python-Forschung zu lokalen Sprachmodellen
+              bis zu TypeScript-Apps wie Lifetime, die die eigene Lebenszeit in Echtzeit zeigt.
+            </p>
+            <h3>Sprachen und Werkzeuge</h3>
+            <p class="tools">
+              Python · TypeScript · JavaScript · React · Vite · lokale Sprachmodelle ·
+              Progressive Web Apps
+            </p>
+            <p>
+              Am besten erreichst du mich über GitHub:
+              <a href="https://github.com/017pixel" target="_blank" rel="noreferrer">github.com/017pixel</a>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section" id="ziele" aria-labelledby="goals-heading">
+        <h2 id="goals-heading">Woran ich arbeite</h2>
+        <ol class="goals">
+          <li>
+            <h3>Leistungsfähigere KI-Systeme</h3>
+            <p>KI entwickeln, die mehr kann als nur antworten – und im Alltag wirklich hilft.</p>
+          </li>
+          <li>
+            <h3>Agents und Langzeitgedächtnis</h3>
+            <p>Erforschen, wie Agenten sich Dinge merken und über längere Zeit selbstständig lernen.</p>
+          </li>
+          <li>
+            <h3>Sichere und verantwortungsvolle KI</h3>
+            <p>An sichererer KI arbeiten, statt Sicherheit erst hinterher zu prüfen.</p>
+          </li>
+          <li>
+            <h3>Experimente, die man nutzen kann</h3>
+            <p>Ideen aus dem Labor in Software übersetzen, die andere öffnen und ausprobieren können.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="wrap closing" aria-labelledby="closing-heading">
+        <h2 id="closing-heading">Code ansehen, Projekt ausprobieren</h2>
+        <p>
+          Der schnellste Eindruck entsteht nicht durch Lesen, sondern durch Ausprobieren:
+          CHAPPiE und DailyQuest sind live verlinkt, der Code liegt offen auf GitHub.
+        </p>
+        <a class="button button-primary" href="https://github.com/017pixel" target="_blank" rel="noreferrer">
+          Zu meinen Projekten auf GitHub
+        </a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>Benjamin Becker · 017pixel</p>
+        <p>
+          Alle Angaben stammen von
+          <a href="https://github.com/017pixel" target="_blank" rel="noreferrer">github.com/017pixel</a>.
+          Profilbild: GitHub. Stand: Dezember 2026.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

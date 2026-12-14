@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261214-135347-ff82f1",
+  "generatedAt": "2026-12-14T13:58:05.818Z",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 24,
+      "sha256": "6c7d15d2ab1a0b51ebcae7e88b9ad01f0713d0833bc2dbe8f3bcc7a81b66b344"
+    },
+    {
+      "path": "app.js",
+      "bytes": 10354,
+      "sha256": "cfb1dc24ed1591f0d1239a27d35248a021dcbafd41693ed4ef92d455b141c3ca"
+    },
+    {
+      "path": "AUFGABE.md",
+      "bytes": 445,
+      "sha256": "da8e40a769562c39fa9a082240a6b317f924b1adc899c7dea9225a1dd7024382"
+    },
+    {
+      "path": "index.html",
+      "bytes": 8799,
+      "sha256": "b6d5e2ffbc81a404c38afa3402a59eb999a7bbb1f5868228c96d96fcd080d48f"
+    },
+    {
+      "path": "package.json",
+      "bytes": 387,
+      "sha256": "73a1ae21f3a789456327b1321f6c28ab2ec5ec43f0089ab3417a3f0003e9ad8d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1670,
+      "sha256": "10a89fb6852c71f3c2c184c8e5228950410035cf26311132261429c9ca58433e"
+    },
+    {
+      "path": "REGELN.md",
+      "bytes": 682,
+      "sha256": "8a8021c6e065a744fa93a7ca763b827dbac26797e5c33f72cf5e2a208d419337"
+    },
+    {
+      "path": "server.js",
+      "bytes": 1451,
+      "sha256": "9353955f2b0972336e96428490b0f409251b88400d1a77c0431028309470f6f0"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 9888,
+      "sha256": "2befe7388df51a269b682754c35edfe4ef75dbd7ca89e52b4f822b4e0eee5177"
+    }
+  ],
+  "bytes": 33700
+}

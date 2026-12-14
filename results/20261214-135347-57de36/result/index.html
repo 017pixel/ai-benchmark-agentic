@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DUO — eine interaktive Website aus exakt zwei Farben: #0E0E0E und #CCFF00. Kein Zwischenton, keine Ausrede.">
+  <meta name="theme-color" content="#0E0E0E">
+  <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="%230E0E0E"/><path d="M32 0L0 32h32z" fill="%23CCFF00"/></svg>'>
+  <title>DUO — Zwei Farben. Null Ausreden.</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <noscript><style>#preloader{display:none}</style></noscript>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre-center">
+      <p class="pre-logo">DUO<span>2×</span></p>
+      <p class="pre-label">Lade zwei Farben …</p>
+    </div>
+    <p class="pre-count"><span id="pre-num">0</span>%</p>
+    <div class="pre-bar"><span id="pre-fill"></span></div>
+  </div>
+
+  <div id="cursor" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+  <div id="progress" aria-hidden="true"><span id="progress-fill"></span></div>
+
+  <header id="site-header">
+    <a class="brand" href="#start" data-hover aria-label="DUO — zum Seitenanfang">
+      <span class="brand-box" aria-hidden="true"></span>
+      <span>DUO<sup>2×</sup></span>
+    </a>
+    <nav aria-label="Hauptnavigation">
+      <a href="#manifest" data-nav="manifest">Manifest</a>
+      <a href="#labor" data-nav="labor">Labor</a>
+      <a href="#arbeiten" data-nav="arbeiten">Arbeiten</a>
+      <a href="#zahlen" data-nav="zahlen">Beweis</a>
+    </nav>
+    <button id="invert-btn" class="btn btn-small magnetic" type="button" aria-pressed="false">
+      <span class="invert-icon" aria-hidden="true"></span>
+      Farben drehen
+    </button>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="start">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-inner container">
+        <p class="eyebrow hero-in" style="--d:.05s">Interaktives Plakat · Ausschließlich zwei Farben</p>
+        <h1 class="hero-title" aria-label="Zwei Farben.">
+          <span class="ht-line hero-in" style="--d:.12s" data-letters aria-hidden="true">ZWEI</span>
+          <span class="ht-line ht-outline hero-in" style="--d:.22s" data-letters aria-hidden="true">FARBEN.</span>
+        </h1>
+        <div class="hero-row">
+          <p class="hero-sub hero-in" style="--d:.34s">
+            Kein dritter Ton. Kein Verlauf. Keine Ausrede. Diese Seite besteht aus exakt
+            zwei Hexcodes — und beweist, dass Beschränkung kein Mangel ist, sondern das
+            schärfste Designwerkzeug überhaupt.
+          </p>
+          <div class="hero-ctas hero-in" style="--d:.44s">
+            <a class="btn btn-solid magnetic" href="#labor">Muster-Labor öffnen</a>
+            <a class="btn btn-ghost magnetic" href="#manifest">Manifest lesen ↓</a>
+          </div>
+        </div>
+        <ul class="hero-facts hero-in" style="--d:.54s" aria-label="Die beiden Farben dieser Seite">
+          <li><span class="chip chip-c1" aria-hidden="true"></span> Farbe 01 <code>#0E0E0E</code></li>
+          <li><span class="chip chip-c2" aria-hidden="true"></span> Farbe 02 <code>#CCFF00</code></li>
+          <li>Zwischentöne: <strong>0</strong></li>
+        </ul>
+      </div>
+
+      <div class="badge" aria-hidden="true">
+        <svg class="badge-svg" viewBox="0 0 120 120">
+          <defs>
+            <path id="badge-circle" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"></path>
+          </defs>
+          <text class="badge-text">
+            <textPath href="#badge-circle" textLength="274" lengthAdjust="spacing">NUR ZWEI FARBEN • NULL AUSREDEN • </textPath>
+          </text>
+        </svg>
+        <span class="badge-core">2</span>
+      </div>
+
+      <div class="scroll-hint" aria-hidden="true">
+        <span>Scrollen</span><span class="scroll-line"></span>
+      </div>
+
+      <div class="marquee marquee-hero" aria-hidden="true">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <span>Zwei Hexcodes</span><span class="mq-sq"></span>
+            <span>#0E0E0E × #CCFF00</span><span class="mq-sq"></span>
+            <span>Null Ausreden</span><span class="mq-sq"></span>
+            <span>100% DUO</span><span class="mq-sq"></span>
+            <span>Zwei Hexcodes</span><span class="mq-sq"></span>
+            <span>#0E0E0E × #CCFF00</span><span class="mq-sq"></span>
+            <span>Null Ausreden</span><span class="mq-sq"></span>
+            <span>100% DUO</span><span class="mq-sq"></span>
+          </div>
+          <div class="marquee-group">
+            <span>Zwei Hexcodes</span><span class="mq-sq"></span>
+            <span>#0E0E0E × #CCFF00</span><span class="mq-sq"></span>
+            <span>Null Ausreden</span><span class="mq-sq"></span>
+            <span>100% DUO</span><span class="mq-sq"></span>
+            <span>Zwei Hexcodes</span><span class="mq-sq"></span>
+            <span>#0E0E0E × #CCFF00</span><span class="mq-sq"></span>
+            <span>Null Ausreden</span><span class="mq-sq"></span>
+            <span>100% DUO</span><span class="mq-sq"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANIFEST -->
+    <section class="section section-swap" id="manifest">
+      <div class="container">
+        <p class="eyebrow reveal">01 — Manifest</p>
+        <h2 class="section-title reveal" style="--d:.08s">Weniger ist präziser.</h2>
+        <p class="statement" data-words>
+          Wer nur zwei Farben hat, muss jede Entscheidung ernst meinen — jede Kante,
+          jeden Kontrast, jeden Pixel. Diese Seite ist der Beweis, dass aus einer
+          einzigen Regel mehr Energie entsteht als aus tausend Farbpaletten.
+        </p>
+        <div class="rules">
+          <article class="rule-card reveal" style="--d:.05s">
+            <p class="rule-num" aria-hidden="true">01</p>
+            <h3>Exakt zwei Hexcodes</h3>
+            <p>Jede Fläche, jede Schrift, jede Linie stammt aus <code>#0E0E0E</code> oder <code>#CCFF00</code>. Mehr existiert auf dieser Seite nicht.</p>
+          </article>
+          <article class="rule-card reveal" style="--d:.15s">
+            <p class="rule-num" aria-hidden="true">02</p>
+            <h3>Keine Zwischentöne</h3>
+            <p>Keine Verläufe, keine Tönungen, keine Kompromisse. Jeder gestaltete Pixel gehört zu hundert Prozent einer der beiden Farben.</p>
+          </article>
+          <article class="rule-card reveal" style="--d:.25s">
+            <p class="rule-num" aria-hidden="true">03</p>
+            <h3>Muster statt Farbe</h3>
+            <p>Tiefe entsteht durch Rhythmus: Punkte, Streifen, Karo, Raster. Dichte und Winkel erzeugen, was sonst ein Farbverlauf wäre.</p>
+          </article>
+        </div>
+      </div>
+      <div class="marquee marquee-reverse" aria-hidden="true">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <span>Keine Verläufe</span><span class="mq-sq"></span>
+            <span>Keine Zwischentöne</span><span class="mq-sq"></span>
+            <span>Kein Kompromiss</span><span class="mq-sq"></span>
+            <span>Keine Verläufe</span><span class="mq-sq"></span>
+            <span>Keine Zwischentöne</span><span class="mq-sq"></span>
+            <span>Kein Kompromiss</span><span class="mq-sq"></span>
+          </div>
+          <div class="marquee-group">
+            <span>Keine Verläufe</span><span class="mq-sq"></span>
+            <span>Keine Zwischentöne</span><span class="mq-sq"></span>
+            <span>Kein Kompromiss</span><span class="mq-sq"></span>
+            <span>Keine Verläufe</span><span class="mq-sq"></span>
+            <span>Keine Zwischentöne</span><span class="mq-sq"></span>
+            <span>Kein Kompromiss</span><span class="mq-sq"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LABOR -->
+    <section class="section" id="labor">
+      <div class="container">
+        <p class="eyebrow reveal">02 — Labor</p>
+        <h2 class="section-title reveal" style="--d:.08s">Spiele mit dem System.</h2>
+        <p class="lead reveal" style="--d:.16s">
+          Fünf Muster, zwei Regler, exakt zwei Farben. Verdichte, verdrehe, tausche —
+          das Labor wird niemals eine dritte Farbe erfinden. Es kann gar nicht anders.
+        </p>
+
+        <div class="labor-layout">
+          <aside class="controls reveal" aria-label="Muster-Steuerung">
+            <div class="ctrl-group">
+              <p class="ctrl-label" id="pattern-label">Muster</p>
+              <div class="pattern-btns" role="group" aria-labelledby="pattern-label">
+                <button type="button" class="pattern-btn is-active" data-pattern="dots" aria-pressed="true">Punkte</button>
+                <button type="button" class="pattern-btn" data-pattern="stripes" aria-pressed="false">Streifen</button>
+                <button type="button" class="pattern-btn" data-pattern="checker" aria-pressed="false">Karo</button>
+                <button type="button" class="pattern-btn" data-pattern="raster" aria-pressed="false">Raster</button>
+                <button type="button" class="pattern-btn" data-pattern="waves" aria-pressed="false">Wellen</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-head">
+                <label for="tile-range">Dichte</label>
+                <output id="tile-out" for="tile-range">36px</output>
+              </div>
+              <input id="tile-range" type="range" min="14" max="84" step="2" value="36">
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-head">
+                <label for="angle-range">Winkel</label>
+                <output id="angle-out" for="angle-range">0°</output>
+              </div>
+              <input id="angle-range" type="range" min="-60" max="60" step="1" value="0">
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-head">
+                <label for="speed-range">Tempo</label>
+                <output id="speed-out" for="speed-range">1,0×</output>
+              </div>
+              <input id="speed-range" type="range" min="2" max="30" step="1" value="10">
+            </div>
+
+            <div class="ctrl-actions">
+              <button type="button" id="anim-toggle" class="btn btn-ghost btn-small" aria-pressed="false">Bewegung: Aus</button>
+              <button type="button" id="swap-btn" class="btn btn-ghost btn-small" aria-pressed="false">Musterfarben tauschen</button>
+              <button type="button" id="random-btn" class="btn btn-solid btn-small">Zufall</button>
+            </div>
+
+            <div class="ctrl-group swatches">
+              <p class="ctrl-label">Die einzigen zwei Farben — kopieren per Klick</p>
+              <button type="button" class="copy-chip" data-copy="#0E0E0E" aria-label="Hexcode 0E0E0E kopieren">
+                <span class="swatch sw-c1" aria-hidden="true"></span><code>#0E0E0E</code><span class="copy-hint">Kopieren</span>
+              </button>
+              <button type="button" class="copy-chip" data-copy="#CCFF00" aria-label="Hexcode CCFF00 kopieren">
+                <span class="swatch sw-c2" aria-hidden="true"></span><code>#CCFF00</code><span class="copy-hint">Kopieren</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="stage-area reveal" style="--d:.12s">
+            <div class="stage-tilt" id="stage-tilt">
+              <div class="stage" id="stage" data-pattern="dots">
+                <div class="stage-rot" id="stage-rot">
+                  <div class="stage-pattern pat-dots" id="stage-pattern"></div>
+                </div>
+                <canvas id="wave-canvas" hidden aria-hidden="true"></canvas>
+                <span class="stage-tag" aria-hidden="true">DUO·LABOR</span>
+                <span class="stage-count" aria-hidden="true">×2</span>
+              </div>
+            </div>
+            <p class="stage-readout" id="stage-readout" role="status">
+              Muster: Punkte · Kachel 36px · Winkel 0° · Farben: 2
+            </p>
+            <p class="stage-hint">Tipp: Bewege die Maus über das Feld — es neigt sich dir entgegen. Farblich bleibt trotzdem alles beim Alten: zwei Farben.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARBEITEN -->
+    <section class="section section-swap" id="arbeiten">
+      <div class="container">
+        <p class="eyebrow reveal">03 — Arbeiten</p>
+        <h2 class="section-title reveal" style="--d:.08s">Vier Muster. Vier Plakate.</h2>
+        <p class="lead reveal" style="--d:.16s">
+          Jedes Plakat lässt sich anklicken und landet direkt im Labor. Dort kannst du
+          es verdrehen, bis es quietscht — farblich bleibt es absolut diszipliniert.
+        </p>
+
+        <div class="exhibits">
+          <button type="button" class="exhibit reveal" style="--d:.05s" data-pattern="dots" data-tile="30" data-angle="0"
+                  aria-label="Plakat Punkte im Labor öffnen">
+            <span class="art pat-dots" style="--tile:30px">
+              <span class="art-badge">01</span>
+            </span>
+            <span class="ex-meta">
+              <span class="ex-title">Punkte</span>
+              <span class="ex-sub">Halftonfeld</span>
+              <span class="ex-open">Im Labor öffnen ↗</span>
+            </span>
+          </button>
+
+          <button type="button" class="exhibit reveal" style="--d:.12s" data-pattern="stripes" data-tile="36" data-angle="24"
+                  aria-label="Plakat Streifen im Labor öffnen">
+            <span class="art pat-stripes" style="--tile:36px">
+              <span class="art-circle" aria-hidden="true"></span>
+              <span class="art-badge">02</span>
+            </span>
+            <span class="ex-meta">
+              <span class="ex-title">Streifen</span>
+              <span class="ex-sub">Diagonale + Kreis</span>
+              <span class="ex-open">Im Labor öffnen ↗</span>
+            </span>
+          </button>
+
+          <button type="button" class="exhibit reveal" style="--d:.19s" data-pattern="checker" data-tile="46" data-angle="0"
+                  aria-label="Plakat Karo im Labor öffnen">
+            <span class="art pat-checker" style="--tile:46px">
+              <span class="art-target" aria-hidden="true"><span><span></span></span></span>
+              <span class="art-badge">03</span>
+            </span>
+            <span class="ex-meta">
+              <span class="ex-title">Karo</span>
+              <span class="ex-sub">Zielscheibe</span>
+              <span class="ex-open">Im Labor öffnen ↗</span>
+            </span>
+          </button>
+
+          <button type="button" class="exhibit reveal" style="--d:.26s" data-pattern="raster" data-tile="38" data-angle="-14"
+                  aria-label="Plakat Raster im Labor öffnen">
+            <span class="art pat-raster" style="--tile:38px">
+              <span class="art-type" aria-hidden="true">2×2</span>
+              <span class="art-badge">04</span>
+            </span>
+            <span class="ex-meta">
+              <span class="ex-title">Raster</span>
+              <span class="ex-sub">System 2×2</span>
+              <span class="ex-open">Im Labor öffnen ↗</span>
+            </span>
+          </button>
+        </div>
+        <p class="exhibits-note reveal">Ein Klick lädt das Muster ins Labor — inklusive Dichte, Winkel und aller Regler.</p>
+      </div>
+    </section>
+
+    <!-- ZAHLEN / BEWEIS -->
+    <section class="section" id="zahlen">
+      <div class="container">
+        <p class="eyebrow reveal">04 — Beweis</p>
+        <h2 class="section-title reveal" style="--d:.08s">Die Bilanz.</h2>
+
+        <div class="stats">
+          <div class="stat reveal" style="--d:.05s">
+            <p class="stat-num"><span data-count="2">0</span></p>
+            <p class="stat-label">Verwendete Farben</p>
+          </div>
+          <div class="stat reveal" style="--d:.12s">
+            <p class="stat-num"><span data-count="0">0</span></p>
+            <p class="stat-label">Zwischentöne</p>
+          </div>
+          <div class="stat reveal" style="--d:.19s">
+            <p class="stat-num"><span data-count="5">0</span></p>
+            <p class="stat-label">Interaktive Muster</p>
+          </div>
+          <div class="stat reveal" style="--d:.26s">
+            <p class="stat-num"><span data-count="100">0</span><span class="stat-suffix">%</span></p>
+            <p class="stat-label">Regel eingehalten</p>
+          </div>
+        </div>
+
+        <div class="audit reveal" style="--d:.1s">
+          <h3>Farb-Audit — der komplette Bestand</h3>
+          <ul class="audit-rows">
+            <li>
+              <span class="audit-swatch sw-c1" aria-hidden="true"></span>
+              <span class="audit-info"><code>#0E0E0E</code><span>Farbe 01 — Tiefe</span></span>
+              <span class="audit-use">Hintergrund · Text auf Signal · Rahmen</span>
+            </li>
+            <li>
+              <span class="audit-swatch sw-c2" aria-hidden="true"></span>
+              <span class="audit-info"><code>#CCFF00</code><span>Farbe 02 — Signal</span></span>
+              <span class="audit-use">Akzente · Text auf Tiefe · Musterpunkte</span>
+            </li>
+            <li class="audit-sum">
+              <span class="audit-info"><strong>Gesamt</strong><span>Die komplette Palette</span></span>
+              <span class="audit-use">2 Farben · 0 Zwischentöne · 0 Ausreden</span>
+            </li>
+          </ul>
+          <div class="audit-actions">
+            <p>Willst du es selbst prüfen? Dieser Befehl zählt jede Farbe im gesamten Code:</p>
+            <button type="button" id="copy-cmd" class="btn btn-ghost btn-small">
+              <code>npm run audit:colors</code><span>— kopieren</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <p class="eyebrow reveal">Zum Schluss</p>
+      <h2 class="foot-title reveal" style="--d:.08s">Zwei Farben.<br><span class="ht-outline-text">Null Ausreden.</span></h2>
+      <p class="foot-word reveal" style="--d:.16s" aria-label="DUO">
+        <span aria-hidden="true">D</span><span aria-hidden="true">U</span><span aria-hidden="true">O</span>
+      </p>
+      <a class="btn btn-solid magnetic reveal" style="--d:.22s" href="#start">Nach oben ↑</a>
+    </div>
+    <div class="foot-bar">
+      <p>© 2026 DUO — gebaut aus <code>#0E0E0E</code> und <code>#CCFF00</code>. Sonst nichts.</p>
+      <p class="foot-bar-links">
+        <a href="#manifest">Manifest</a>
+        <a href="#labor">Labor</a>
+        <a href="#arbeiten">Arbeiten</a>
+        <a href="#zahlen">Beweis</a>
+      </p>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

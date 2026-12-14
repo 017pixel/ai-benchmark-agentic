@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixelporträts — 256 × 256</title>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">Pixelart · Canvas · 256 × 256</p>
+        <h1>Pixelporträts</h1>
+        <p class="lead">
+          Drei leicht angewinkelte Köpfe — ein Mann, eine Frau und Albert Einstein.
+          Jedes Bild ist exakt 256&nbsp;×&nbsp;256&nbsp;Pixel groß und wird vergrößert
+          so gezeigt, dass jeder einzelne Pixel sichtbar bleibt.
+        </p>
+
+        <div class="controls" aria-label="Ansicht steuern">
+          <div class="segment" role="group" aria-label="Vergrößerung">
+            <button type="button" data-scale="256">1:1 · 256</button>
+            <button type="button" data-scale="384" class="is-active">1,5× · 384</button>
+            <button type="button" data-scale="512">2× · 512</button>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="gridToggle" />
+            <span>16er-Raster</span>
+          </label>
+        </div>
+      </header>
+
+      <section class="gallery" id="gallery" aria-label="Drei Pixelporträts"></section>
+
+      <footer class="note">
+        <p>
+          Die Porträts werden im Browser auf einer 256&nbsp;×&nbsp;256-Fläche gemalt,
+          in der Farbe reduziert und per <code>image-rendering: pixelated</code> vergrößert.
+          Kein Bild wird weich skaliert — die Pixelkanten bleiben hart.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

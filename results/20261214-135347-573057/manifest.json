@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261214-135347-573057",
+  "generatedAt": "2026-12-14T14:07:40.964Z",
+  "files": [
+    {
+      "path": "AUFGABE.md",
+      "bytes": 1105,
+      "sha256": "9f1db718fb991bbc4d62934da8045058c7f7a80d7856f5ab64b0f7c90dd7abc4"
+    },
+    {
+      "path": "game.js",
+      "bytes": 86316,
+      "sha256": "18fd595faca83d6410447b5591c2772a06a5d395199d8177fa10ae4ef4a1b888"
+    },
+    {
+      "path": "index.html",
+      "bytes": 4712,
+      "sha256": "e3cf86984e86cfcf5d29e6e00e4dce6a0c317782689a9ca75acb29349921ce24"
+    },
+    {
+      "path": "package.json",
+      "bytes": 169,
+      "sha256": "86ea9bec5cd7babdef69709707e7189890707cf2db4bd9ce0b1dbde4eb5224b7"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2373,
+      "sha256": "6146abde257b861937347b03dc31c7fcfe27356afc4866b96168ed5b5e8aa103"
+    },
+    {
+      "path": "REGELN.md",
+      "bytes": 682,
+      "sha256": "3047655463b9b2e0e57d0772925adad9ae297c8b3946933725117105b6935980"
+    },
+    {
+      "path": "server.mjs",
+      "bytes": 1309,
+      "sha256": "30306bc49fe04d383f2b50235f9205a0a8497d564b3dfb77a7e184275775cf8c"
+    },
+    {
+      "path": "style.css",
+      "bytes": 6257,
+      "sha256": "f54fb2f2595fc268597c1c8d9c43ecfe2bb5b28687d4a51fff714655362c65e6"
+    }
+  ],
+  "bytes": 102923
+}

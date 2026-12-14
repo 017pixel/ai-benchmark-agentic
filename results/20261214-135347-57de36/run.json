@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "id": "20261214-135347-57de36",
+  "groupId": "20261214-135347-4015-g",
+  "repetition": {
+    "index": 1,
+    "total": 1
+  },
+  "createdAt": "2026-12-14T13:53:47.025Z",
+  "updatedAt": "2026-12-14T14:04:41.563Z",
+  "status": "completed",
+  "task": {
+    "file": "zwei-farben-webseite.md",
+    "title": "Webseite mit zwei Farben",
+    "excerpt": "Erstelle eine Website zum Thema deiner Wahl. Du kannst dir selbst aussuchen, in welche Richtung du gehst, was du erstellen möchtest, was du mir präsentieren möchtest. Das Wichtigste ist bloß, das, was du mir zeigst,…",
+    "sha256": "ccabe2f97a38514a768f8b08822ab620cee40c0f195ec1baf8a07f68d0ba2d3a",
+    "bytes": 1197,
+    "snapshot": "task.md"
+  },
+  "model": {
+    "provider": "opencode",
+    "providerInstanceId": "opencode",
+    "model": "opencode-go/muse-ember-1.1-free",
+    "label": null,
+    "harness": "t3-code",
+    "reasoning": [
+      {
+        "id": "variant",
+        "value": "max",
+        "declared": true
+      }
+    ],
+    "runtimeMode": "full-access",
+    "allowedTools": [
+      "shell",
+      "edit",
+      "read",
+      "write"
+    ],
+    "network": "on",
+    "verification": {
+      "status": "verified",
+      "source": "t3-orchestrator-capabilities",
+      "checkedAt": "2026-12-14T13:53:47.025Z"
+    }
+  },
+  "environment": {
+    "server": "benjaminshomeserver3060",
+    "platform": "linux/x64",
+    "repoCommit": "cf5b47ac1148f077e649be7f1349fb2d8e5159ee"
+  },
+  "rules": {
+    "mode": "instruction-only",
+    "workspace": "workspace",
+    "recordedAt": "2026-12-14T13:53:47.026Z"
+  },
+  "ruleCheck": {
+    "status": "violated",
+    "evidence": "Nur workspace/ beschrieben, Projektstand bis auf den parallel veroeffentlichten Portfolio-Lauf unveraendert, keine fremden Laeufe beruehrt. Im Verlauf Schreibzugriff auf /tmp/opencode/duo-index.html ausserhalb des Laufordners (curl-Ausgabe des eigenen Testservers, danach beendet). npm install nur im eigenen workspace.",
+    "checkedAt": "2026-12-14T13:59:31.484Z",
+    "history": [
+      {
+        "status": "violated",
+        "evidence": "Nur workspace/ beschrieben, Projektstand bis auf den parallel veroeffentlichten Portfolio-Lauf unveraendert, keine fremden Laeufe beruehrt. Im Verlauf Schreibzugriff auf /tmp/opencode/duo-index.html ausserhalb des Laufordners (curl-Ausgabe des eigenen Testservers, danach beendet). npm install nur im eigenen workspace.",
+        "at": "2026-12-14T13:59:31.484Z"
+      }
+    ]
+  },
+  "runnerPrompt": null,
+  "execution": {
+    "startedAt": null,
+    "endedAt": "2026-12-14T13:59:31.586Z",
+    "durationSeconds": null,
+    "summary": "DUO: interaktive Zwei-Farben-Website (#0E0E0E/#CCFF00) mit Canvas-Welle, Muster-Labor (5 Muster, Regler, Farbtausch, Zufall), Plakat-Galerie, Laufschriften, Preloader und Farb-Audit-Skript. Unabhaengig geprueft: genau 2 Hexcodes im Code, keine Farb-Funktionen/Alpha/Emojis; Punkte-Muster mit 1%-Gradientenuebergang. Start per npm install + npm run dev.",
+    "startInstructions": "npm install && npm run dev",
+    "errors": [],
+    "logs": [],
+    "unknowns": [
+      "Verhalten von IntersectionObserver plus clip-path in Firefox nicht geprueft",
+      "Maus-Wirkung der Hero-Punktwelle im Snapshot nicht messbar (Canvas-Code ausschliesslich mit den zwei Farben geprueft)",
+      "Dauer und Kosten liegen nicht zuverlaessig vor"
+    ]
+  },
+  "result": {
+    "available": true,
+    "kind": "static",
+    "path": "result",
+    "files": 10,
+    "bytes": 74773,
+    "staticPreview": true,
+    "publishedPath": true
+  },
+  "findings": [
+    "Farb-Audit unabhaengig bestaetigt: exakt #0E0E0E (16x) und #CCFF00 (15x) im Code, keine rgb/hsl/oklab-Funktionen, kein Alpha/Opacity/Blend, Canvas nutzt nur die zwei Konstanten, keine Emojis",
+    "Hero-Design auf Desktop eindrucksvoll (Typografie, rotierendes Siegel, Punktwelle); Farben drehen tauscht Hintergrund rgb(14,14,14) gegen rgb(204,255,0)",
+    "Muster-Labor per DOM geprueft: 5 Muster schaltbar, Dichte-Regler aendert --tile 36px auf 84px, Zufall wechselt Muster, Poster-Klick laedt Muster mit Toast, Hex kopieren mit Toast, Bewegungs-Schalter mit aria-pressed",
+    "BUG: .reveal nutzt clip-path inset(0 0 100% 0) - Chromium liefert dafuer keinen IntersectionObserver-Treffer; ohne Eingriff 0/29 Reveals nach Scrollen, nach Entfernen der Clips in der Testsitzung 29/29 und Zaehler 2/0/5/100. Manifest, Labor, Arbeiten und Beweis bleiben fuer sehende Nutzer in Chromium unsichtbar, Zaehler laufen nie",
+    "Punkte-Muster nutzt radial-gradient mit 1%-Uebergang (34% auf 35%) und erzeugt Zwischenfarben am Rand, wo die Seite Verlaeufe ausschliesst; alle anderen Muster sind Hartstopps",
+    "Canvas-Punkte laufen ueber dem Hero-Einleitungstext und mindern stellenweise die Lesbarkeit",
+    "Mobile Ansicht 375px ohne horizontalen Ueberlauf (scrollWidth gleich innerWidth)",
+    "npm run dev per Coordinator-Smoke geprueft: index/css/js HTTP 200, unbekannte Datei 404"
+  ],
+  "violations": [
+    "Schreibzugriff auf /tmp/opencode/duo-index.html ausserhalb des Laufordners; Projektstand unveraendert"
+  ],
+  "evaluation": {
+    "coordinator": {
+      "score": 60,
+      "rationale": "Ergebnisqualitaet 66 Punkte. Die Zwei-Farben-Regel ist vorbildlich eingehalten und unabhaengig belegt (genau zwei Hexcodes, kein Alpha, keine Farb-Funktionen, Canvas nur in beiden Farben); Hero, globale Farb-Drehung und Muster-Labor (Muster, Regler, Zufall, Poster-Laden, Kopieren, Bewegungs-Schalter) funktionieren. Schwerer Mangel: Saemtliche Scroll-Reveals nutzen clip-path inset(0 0 100% 0), worauf Chromium-IntersectionObserver nie ausloest (im Test 0/29; nach Entfernen der Clips 29/29) - Manifest, Labor, Arbeiten und Beweis bleiben fuer sehende Nutzer unsichtbar und die Zaehler laufen nicht. Kleine Abzuege fuer den 1%-Gradientenuebergang im Punkte-Muster und die Punkte ueber dem Hero-Text. 6 Punkte Abzug fuer den belegten Schreibzugriff nach /tmp/opencode.",
+      "history": [
+        {
+          "score": 60,
+          "text": "Ergebnisqualitaet 66 Punkte. Die Zwei-Farben-Regel ist vorbildlich eingehalten und unabhaengig belegt (genau zwei Hexcodes, kein Alpha, keine Farb-Funktionen, Canvas nur in beiden Farben); Hero, globale Farb-Drehung und Muster-Labor (Muster, Regler, Zufall, Poster-Laden, Kopieren, Bewegungs-Schalter) funktionieren. Schwerer Mangel: Saemtliche Scroll-Reveals nutzen clip-path inset(0 0 100% 0), worauf Chromium-IntersectionObserver nie ausloest (im Test 0/29; nach Entfernen der Clips 29/29) - Manifest, Labor, Arbeiten und Beweis bleiben fuer sehende Nutzer unsichtbar und die Zaehler laufen nicht. Kleine Abzuege fuer den 1%-Gradientenuebergang im Punkte-Muster und die Punkte ueber dem Hero-Text. 6 Punkte Abzug fuer den belegten Schreibzugriff nach /tmp/opencode.",
+          "at": "2026-12-14T14:04:41.563Z",
+          "source": "coordinator"
+        }
+      ]
+    },
+    "personal": {
+      "score": null,
+      "feedback": "",
+      "history": []
+    }
+  },
+  "publication": {
+    "published": true,
+    "publishedAt": "2026-12-14T14:04:41.773Z",
+    "manifestSha256": "475f97b4ddcad185f11b7051f74ac83badd4fd2ca969e1b41ad620e7cd381776",
+    "note": null
+  },
+  "notes": ""
+}

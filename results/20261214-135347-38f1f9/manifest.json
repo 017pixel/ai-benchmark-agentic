@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261214-135347-38f1f9",
+  "generatedAt": "2026-12-14T14:09:55.007Z",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 20,
+      "sha256": "790e3169bc19b046fe55ba1da6d13b976c28363c8c00462a2195fe5faf260910"
+    },
+    {
+      "path": "AUFGABE.md",
+      "bytes": 497,
+      "sha256": "5e7809ce5b1d118377fc867e872ed73e42e39afcf2dfb58e5c7f2f0c3a78bc3f"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1705,
+      "sha256": "ac981641f553ea5c10aedfdc70881c2eb5e8281c07b6ca21af5a162ad6bdcebb"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 34774,
+      "sha256": "f3bce8e3311de7a4ae5fa641b6eb716c719432cb83f087802d87d7c581a6ce46"
+    },
+    {
+      "path": "package.json",
+      "bytes": 237,
+      "sha256": "3c11e9784bc3b7737022c941c95e2fb9c9c0692cd709d11ac411a0e3c4ae73e3"
+    },
+    {
+      "path": "README.md",
+      "bytes": 877,
+      "sha256": "7cbf14bee60805dde78e3cc75e71d3c804f959f6404cd2e221153682e1466682"
+    },
+    {
+      "path": "REGELN.md",
+      "bytes": 682,
+      "sha256": "0281b59d3e2411d3e14d3f0e7a42a36ae5c01ba6334459a3f5c1e2b547b242b6"
+    },
+    {
+      "path": "src/main.js",
+      "bytes": 2372,
+      "sha256": "19365a9864d8b3fcb41c1b7e4bedd196ba7f8bd50b811b98feab9cd4dc0561ca"
+    },
+    {
+      "path": "src/portraits.js",
+      "bytes": 38520,
+      "sha256": "26504e773ed4787f946532a0f5e48afd5f4cdc16d48677134b782c39f2a09043"
+    },
+    {
+      "path": "src/style.css",
+      "bytes": 3844,
+      "sha256": "001a6a557e2d81ca357fd4ef8c1f445c33da48e67b541cbecaaf2050b67d198a"
+    },
+    {
+      "path": "vite.config.js",
+      "bytes": 115,
+      "sha256": "1ab223b26b309a4bee2937d09305db14a4df4713fcb02d52c3a6eb66e2c24300"
+    }
+  ],
+  "bytes": 83643
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixelterra – 2D Sandbox-Abenteuer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<header id="topbar">
+  <div class="brand"><span class="logo">PX</span><div><strong>Pixelterra</strong><small id="worldLabel">Startdorf</small></div></div>
+  <div class="top-actions">
+    <span id="clockLabel" class="clock">Tag 1 · Morgen</span>
+    <button id="modeBtn" type="button">Überleben</button>
+    <button id="pvpBtn" type="button">PvP aus</button>
+    <button id="craftBtn" type="button">Handwerk [C]</button>
+    <button id="bossBtn" type="button">Boss [G]</button>
+    <button id="saveBtn" type="button">Speichern</button>
+    <button id="helpBtn" type="button">Hilfe [H]</button>
+    <button id="soundBtn" type="button">Ton an</button>
+  </div>
+</header>
+
+<aside id="questPanel"><div class="quest-title">Aktuelle Aufgabe</div><div id="questText">Sprich im Dorf mit Mara und Bram.</div><div id="questSub"></div></aside>
+<div id="modeBadge">Überleben</div>
+<div id="toasts" aria-live="polite"></div>
+
+<section id="dialogBox" hidden>
+  <div id="dialogName">Mara</div>
+  <p id="dialogText"></p>
+  <div class="dialog-foot"><span>Weiter mit E oder Klick</span><button id="dialogNext" type="button">Weiter</button></div>
+</section>
+
+<section id="craftPanel" class="panel" hidden>
+  <div class="panel-head"><h2>Handwerk &amp; Werkbank</h2><button id="craftClose" type="button">Schließen</button></div>
+  <p class="panel-note">Materialien fallen beim Abbauen. Reihenfolge: Holz → Stein → Eisen → Gold → Diamant.</p>
+  <div id="recipeList"></div>
+</section>
+
+<section id="helpPanel" class="panel" hidden>
+  <div class="panel-head"><h2>Steuerung &amp; Spielidee</h2><button id="helpClose" type="button">Schließen</button></div>
+  <div class="help-grid">
+    <div><b>Laufen / Springen</b><span>A/D oder Pfeile · W/Leertaste</span></div>
+    <div><b>Sprinten</b><span>Shift</span></div>
+    <div><b>Abbauen / Kämpfen</b><span>Linksklick gedrückt</span></div>
+    <div><b>Block setzen</b><span>Rechtsklick oder Block in Hotbar + Linksklick</span></div>
+    <div><b>Hotbar wählen</b><span>1–0 oder Mausrad</span></div>
+    <div><b>Bau-Block wechseln</b><span>Q</span></div>
+    <div><b>Mit NPC reden</b><span>E</span></div>
+    <div><b>Handwerk</b><span>C</span></div>
+    <div><b>Modus wechseln</b><span>F — Überleben ↔ Creative</span></div>
+    <div><b>Creative-Fliegen</b><span>W/Leertaste hoch · S runter</span></div>
+    <div><b>PvP-Duell</b><span>V — Rex erscheint. Lokal: Pfeiltasten + Pfeil runter schlägt zu</span></div>
+    <div><b>Boss rufen</b><span>G mit Nacht-Auge oder E am Altar östlich im Dorf</span></div>
+    <div><b>Speichern</b><span>Button oder Enter</span></div>
+    <div><b>Ton</b><span>M</span></div>
+  </div>
+  <p class="panel-note">Im Überleben brechen Blöcke erst nach sichtbaren Rissen — passendes Werkzeug beschleunigt. In Creative brechen sie sofort und du fliegst ohne Schaden. Nachts kommen Zombies und Skelette; Schleime gibt es tagsüber. Tief unten warten Eisen, Gold und Diamanten — und in den Höhlen Fledermäuse.</p>
+</section>
+
+<section id="deathPanel" hidden>
+  <h2>Du wurdest besiegt</h2><p>Das Dorf wacht über dich. Deine Sachen bleiben erhalten.</p>
+  <button id="respawnBtn" type="button">Im Dorf neu starten</button>
+</section>
+
+<main id="menu">
+  <div class="menu-card">
+    <div class="menu-badge">2D-Sandbox · unendliche Welt · Höhlen · Boss</div>
+    <h1>Pixelterra</h1>
+    <p>Baue, grabe, kämpfe und steige vom Holzdorf bis zum Diamant-Schwert auf. Starte im Dorf, rede mit den Leuten — und rufe das Auge der Nacht.</p>
+    <label for="worldName">Weltname</label>
+    <input id="worldName" value="Mein erstes Abenteuer" maxlength="40">
+    <label for="worldSeed">Seed <small>(leer = Zufall)</small></label>
+    <div class="seed-row"><input id="worldSeed" inputmode="numeric" placeholder="z. B. 421337"><button id="randomSeedBtn" type="button">Zufall</button></div>
+    <button id="newWorldBtn" class="primary" type="button">Neue Welt starten</button>
+    <button id="continueBtn" class="secondary" type="button">Zuletzt gespielte Welt laden</button>
+    <h3>Gespeicherte Welten <small>(localStorage)</small></h3>
+    <div id="saveList"><p class="empty">Noch keine gespeicherte Welt.</p></div>
+    <div class="menu-controls">A/D laufen · W springen · Linksklick abbauen/kämpfen · Rechtsklick bauen · E reden · C Handwerk · F Modus · V PvP · G Boss</div>
+  </div>
+</main>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

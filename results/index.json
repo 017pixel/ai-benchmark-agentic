@@ -1,11 +1,183 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T09:14:15.148Z",
+  "generatedAt": "2026-12-14T14:09:55.012Z",
   "runs": [
+    {
+      "id": "20261214-135347-38f1f9",
+      "createdAt": "2026-12-14T13:53:47.328Z",
+      "updatedAt": "2026-12-14T14:09:54.803Z",
+      "status": "completed",
+      "task": {
+        "file": "pixel-portraits.md",
+        "title": "Pixelporträts",
+        "excerpt": "Erstelle eine im Browser ausführbare Anwendung mit drei detaillierten, realistisch wirkenden Pixelporträts. Jedes Porträt zeigt einen leicht angewinkelten menschlichen Kopf mit Haaren und Gesicht in exakt 256 × 256…",
+        "sha256": "5e7809ce5b1d118377fc867e872ed73e42e39afcf2dfb58e5c7f2f0c3a78bc3f"
+      },
+      "model": {
+        "provider": "opencode",
+        "model": "opencode-go/muse-ember-1.1-free",
+        "label": null,
+        "reasoning": [
+          {
+            "id": "variant",
+            "value": "max",
+            "declared": true
+          }
+        ],
+        "harness": "t3-code",
+        "runtimeMode": "full-access",
+        "verification": {
+          "status": "verified",
+          "source": "t3-orchestrator-capabilities",
+          "checkedAt": "2026-12-14T13:53:47.328Z"
+        }
+      },
+      "repetition": {
+        "index": 1,
+        "total": 1
+      },
+      "server": "benjaminshomeserver3060",
+      "scores": {
+        "coordinator": 66,
+        "personal": null
+      },
+      "published": true,
+      "rules": "instruction-only",
+      "ruleCheck": "passed"
+    },
+    {
+      "id": "20261214-135347-ff82f1",
+      "createdAt": "2026-12-14T13:53:47.227Z",
+      "updatedAt": "2026-12-14T13:58:03.478Z",
+      "status": "completed",
+      "task": {
+        "file": "Portfolio.md",
+        "title": "Portfolio",
+        "excerpt": "schaue dir mein github profil an und erstelle mir ein portfolio. https://github.com/017pixel du hast einige Skills hier, die du verwenden kannst, sonst hast du komplett freie Laufbahn, wie du das erstellen kannst.…",
+        "sha256": "da8e40a769562c39fa9a082240a6b317f924b1adc899c7dea9225a1dd7024382"
+      },
+      "model": {
+        "provider": "opencode",
+        "model": "opencode-go/muse-ember-1.1-free",
+        "label": null,
+        "reasoning": [
+          {
+            "id": "variant",
+            "value": "max",
+            "declared": true
+          }
+        ],
+        "harness": "t3-code",
+        "runtimeMode": "full-access",
+        "verification": {
+          "status": "verified",
+          "source": "t3-orchestrator-capabilities",
+          "checkedAt": "2026-12-14T13:53:47.228Z"
+        }
+      },
+      "repetition": {
+        "index": 1,
+        "total": 1
+      },
+      "server": "benjaminshomeserver3060",
+      "scores": {
+        "coordinator": 78,
+        "personal": null
+      },
+      "published": true,
+      "rules": "instruction-only",
+      "ruleCheck": "violated"
+    },
+    {
+      "id": "20261214-135347-573057",
+      "createdAt": "2026-12-14T13:53:47.124Z",
+      "updatedAt": "2026-12-14T14:07:40.729Z",
+      "status": "completed",
+      "task": {
+        "file": "Terraria-Clone.md",
+        "title": "Terraria-Clone",
+        "excerpt": "Erstelle mir einen komplett funktionsfähigen Terraria-Klon, den ich im Browser spielen kann. Du hast keine genauen Voraussetzungen, es soll groß gut aussehen, du hast eine Handvoll von Skills zur Verfügung, die du…",
+        "sha256": "9f1db718fb991bbc4d62934da8045058c7f7a80d7856f5ab64b0f7c90dd7abc4"
+      },
+      "model": {
+        "provider": "opencode",
+        "model": "opencode-go/muse-ember-1.1-free",
+        "label": null,
+        "reasoning": [
+          {
+            "id": "variant",
+            "value": "max",
+            "declared": true
+          }
+        ],
+        "harness": "t3-code",
+        "runtimeMode": "full-access",
+        "verification": {
+          "status": "verified",
+          "source": "t3-orchestrator-capabilities",
+          "checkedAt": "2026-12-14T13:53:47.125Z"
+        }
+      },
+      "repetition": {
+        "index": 1,
+        "total": 1
+      },
+      "server": "benjaminshomeserver3060",
+      "scores": {
+        "coordinator": 74,
+        "personal": null
+      },
+      "published": true,
+      "rules": "instruction-only",
+      "ruleCheck": "violated"
+    },
+    {
+      "id": "20261214-135347-57de36",
+      "createdAt": "2026-12-14T13:53:47.025Z",
+      "updatedAt": "2026-12-14T14:04:41.563Z",
+      "status": "completed",
+      "task": {
+        "file": "zwei-farben-webseite.md",
+        "title": "Webseite mit zwei Farben",
+        "excerpt": "Erstelle eine Website zum Thema deiner Wahl. Du kannst dir selbst aussuchen, in welche Richtung du gehst, was du erstellen möchtest, was du mir präsentieren möchtest. Das Wichtigste ist bloß, das, was du mir zeigst,…",
+        "sha256": "ccabe2f97a38514a768f8b08822ab620cee40c0f195ec1baf8a07f68d0ba2d3a"
+      },
+      "model": {
+        "provider": "opencode",
+        "model": "opencode-go/muse-ember-1.1-free",
+        "label": null,
+        "reasoning": [
+          {
+            "id": "variant",
+            "value": "max",
+            "declared": true
+          }
+        ],
+        "harness": "t3-code",
+        "runtimeMode": "full-access",
+        "verification": {
+          "status": "verified",
+          "source": "t3-orchestrator-capabilities",
+          "checkedAt": "2026-12-14T13:53:47.025Z"
+        }
+      },
+      "repetition": {
+        "index": 1,
+        "total": 1
+      },
+      "server": "benjaminshomeserver3060",
+      "scores": {
+        "coordinator": 60,
+        "personal": null
+      },
+      "published": true,
+      "rules": "instruction-only",
+      "ruleCheck": "violated"
+    },
     {
       "id": "20261205-210403-f1853d",
       "createdAt": "2026-12-05T21:04:03.058Z",
-      "updatedAt": "2026-12-05T21:33:21.875Z",
+      "updatedAt": "2026-12-06T10:11:52.453Z",
       "status": "completed",
       "task": {
         "file": "Terraria-Clone.md",
@@ -38,7 +210,7 @@
       },
       "server": "benjaminshomeserver3060",
       "scores": {
-        "coordinator": 88,
+        "coordinator": 64,
         "personal": null
       },
       "published": true,
@@ -48,7 +220,7 @@
     {
       "id": "20261205-210402-ebb4c0",
       "createdAt": "2026-12-05T21:04:02.978Z",
-      "updatedAt": "2026-12-05T21:08:48.858Z",
+      "updatedAt": "2026-12-06T10:11:52.353Z",
       "status": "completed",
       "task": {
         "file": "zwei-farben-webseite.md",
@@ -81,7 +253,7 @@
       },
       "server": "benjaminshomeserver3060",
       "scores": {
-        "coordinator": 87,
+        "coordinator": 65,
         "personal": null
       },
       "published": true,
@@ -91,7 +263,7 @@
     {
       "id": "20261205-210402-14f2ac",
       "createdAt": "2026-12-05T21:04:02.897Z",
-      "updatedAt": "2026-12-05T21:23:50.509Z",
+      "updatedAt": "2026-12-06T10:11:52.260Z",
       "status": "completed",
       "task": {
         "file": "pixel-portraits.md",
@@ -124,7 +296,7 @@
       },
       "server": "benjaminshomeserver3060",
       "scores": {
-        "coordinator": 73,
+        "coordinator": 57,
         "personal": null
       },
       "published": true,
@@ -134,7 +306,7 @@
     {
       "id": "20261130-192134-369688",
       "createdAt": "2026-11-30T19:21:34.431Z",
-      "updatedAt": "2026-11-30T19:30:51.063Z",
+      "updatedAt": "2026-12-06T10:11:52.167Z",
       "status": "completed",
       "task": {
         "file": "zwei-farben-webseite.md",
@@ -161,7 +333,7 @@
       },
       "server": "benjaminshomeserver3060",
       "scores": {
-        "coordinator": 88,
+        "coordinator": 71,
         "personal": null
       },
       "published": true,
@@ -171,7 +343,7 @@
     {
       "id": "20261130-192134-496e05",
       "createdAt": "2026-11-30T19:21:34.353Z",
-      "updatedAt": "2026-11-30T19:30:50.990Z",
+      "updatedAt": "2026-12-06T10:11:52.051Z",
       "status": "completed",
       "task": {
         "file": "pixel-portraits.md",
@@ -198,7 +370,7 @@
       },
       "server": "benjaminshomeserver3060",
       "scores": {
-        "coordinator": 64,
+        "coordinator": 43,
         "personal": null
       },
       "published": true,

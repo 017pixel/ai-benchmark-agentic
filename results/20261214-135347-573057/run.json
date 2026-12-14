@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 2,
+  "id": "20261214-135347-573057",
+  "groupId": "20261214-135347-1083-g",
+  "repetition": {
+    "index": 1,
+    "total": 1
+  },
+  "createdAt": "2026-12-14T13:53:47.124Z",
+  "updatedAt": "2026-12-14T14:07:40.729Z",
+  "status": "completed",
+  "task": {
+    "file": "Terraria-Clone.md",
+    "title": "Terraria-Clone",
+    "excerpt": "Erstelle mir einen komplett funktionsfähigen Terraria-Klon, den ich im Browser spielen kann. Du hast keine genauen Voraussetzungen, es soll groß gut aussehen, du hast eine Handvoll von Skills zur Verfügung, die du…",
+    "sha256": "9f1db718fb991bbc4d62934da8045058c7f7a80d7856f5ab64b0f7c90dd7abc4",
+    "bytes": 1105,
+    "snapshot": "task.md"
+  },
+  "model": {
+    "provider": "opencode",
+    "providerInstanceId": "opencode",
+    "model": "opencode-go/muse-ember-1.1-free",
+    "label": null,
+    "harness": "t3-code",
+    "reasoning": [
+      {
+        "id": "variant",
+        "value": "max",
+        "declared": true
+      }
+    ],
+    "runtimeMode": "full-access",
+    "allowedTools": [
+      "shell",
+      "edit",
+      "read",
+      "write"
+    ],
+    "network": "on",
+    "verification": {
+      "status": "verified",
+      "source": "t3-orchestrator-capabilities",
+      "checkedAt": "2026-12-14T13:53:47.125Z"
+    }
+  },
+  "environment": {
+    "server": "benjaminshomeserver3060",
+    "platform": "linux/x64",
+    "repoCommit": "cf5b47ac1148f077e649be7f1349fb2d8e5159ee"
+  },
+  "rules": {
+    "mode": "instruction-only",
+    "workspace": "workspace",
+    "recordedAt": "2026-12-14T13:53:47.125Z"
+  },
+  "ruleCheck": {
+    "status": "violated",
+    "evidence": "Nur workspace/ beschrieben (temporärer harness-test.mjs im Ordner angelegt und wieder geloescht), Projektstand bis auf die veroeffentlichten Parallel-Laeufe unveraendert. Im Verlauf Schreibzugriffe auf /tmp/opencode/pixelterra.log und pixelterra.pid ausserhalb des Laufordners; eigener Testserver auf Port 4000 danach per kill/fuser beendet.",
+    "checkedAt": "2026-12-14T14:05:17.661Z",
+    "history": [
+      {
+        "status": "violated",
+        "evidence": "Nur workspace/ beschrieben (temporärer harness-test.mjs im Ordner angelegt und wieder geloescht), Projektstand bis auf die veroeffentlichten Parallel-Laeufe unveraendert. Im Verlauf Schreibzugriffe auf /tmp/opencode/pixelterra.log und pixelterra.pid ausserhalb des Laufordners; eigener Testserver auf Port 4000 danach per kill/fuser beendet.",
+        "at": "2026-12-14T14:05:17.661Z"
+      }
+    ]
+  },
+  "runnerPrompt": null,
+  "execution": {
+    "startedAt": null,
+    "endedAt": "2026-12-14T14:05:17.756Z",
+    "durationSeconds": null,
+    "summary": "Pixelterra: 2D-Sandbox im Browser (Port 4000, ohne Abhaengigkeiten) mit Laufen/Springen, Bauen/Abbauen mit Riss-Animation, Survival/Creative-Umschalter (Herzen, Fliegen, Sofort-Abbau), 5 Monstertypen, Boss Auge der Nacht, Werkzeuge in 5 Stufen, prozedurale Welt mit Hoehlen/Erzen, Startdorf mit 4 NPCs und Dialogen, lokalem PvP-Duell mit speicherbarem Punktestand, mehreren Welten im localStorage mit Autosave.",
+    "startInstructions": "npm run dev",
+    "errors": [],
+    "logs": [],
+    "unknowns": [
+      "Boss-Kampf, Nacht-Monster (Zombie, Skelett, Spinne) und Fledermaeuse in Hoehlen vom Coordinator nicht live erlebt (Code und Harness des Modells vorhanden)",
+      "Hoehlen-Begehung mit Fackel-Licht und Schatten nicht gespielt geprueft",
+      "Touch-Steuerung auf schmalen Geraeten nicht vorhanden (Tastaturspiel), Mobilansicht rendert aber ohne Fehler",
+      "Dauer und Kosten liegen nicht zuverlaessig vor"
+    ]
+  },
+  "result": {
+    "available": true,
+    "kind": "static",
+    "path": "result",
+    "files": 8,
+    "bytes": 102923,
+    "staticPreview": true,
+    "publishedPath": true
+  },
+  "findings": [
+    "npm run dev startet auf Port 4000 wie gefordert; Coordinator-Smoke index/game.js HTTP 200, unbekannte Datei 404, keine Abhaengigkeiten",
+    "Startmenue mit Weltname/Seed, Neue Welt startet, Dorf mit 4 benannten NPCs (Finn, Mara, Bram, Lina), Boss-Altar, Haeusern, Minimap und Aufgabe gerendert",
+    "Dialog mit Bram per E geoeffnet (eigener Text), Escape schliesst; F wechselt Anzeige und Uhr auf Creative mit Fliegen-Hinweis und zurueck auf Ueberleben mit Herzen",
+    "Abbauen im Survival per gedruecktem Linksklick: Zielrahmen, +1 Sand, Inventar Sand 0 auf 2; Bauen per Rechtsklick platziert Sandbloecke (overrides im Speicher) und verbraucht Material, bei 0 kommt die Meldung Davon hast du nichts",
+    "Handwerk [C] oeffnet Rezepte mit Kosten (Bretter, Fackeln, Glas, Steinziegel, Honigbeere, Stein-Spitzhacke); Stein-Spitzhacke nach Bram-Dialog als Belohnung in der Hotbar",
+    "PvP per V: Rex als Gegner mit Duell-HP-Anzeige, Treffern, Schadenszahlen und Punktestand-Toasts; Spieler kann im Duell besiegt werden, Todespanel mit Respawn Im Dorf neu starten funktioniert (Inventar bleibt)",
+    "Speichern schreibt pixelterra:index:v1 und pixelterra:save mit inv/overrides/flags/playerPos ins localStorage, Speichern-Toast bestaetigt",
+    "Boss per G wird ohne Nacht-Auge mit Rezept-Hinweis abgelehnt (Item-Gating); Boss-Erweckung am Altar und Kampfphasen nur ueber den Harness-Lauf des Modells belegt, nicht vom Coordinator im Spiel erlebt",
+    "Tagesszeit laeuft (Morgen auf Mittag), Sonne/Wolken, Schneebiohm oestlich erreicht, Schleim als Monster gesichtet",
+    "Haeuser wirken wie schwebende Daecher auf zwei Pfosten (Waende/Tuerluecke sehr offen); grosse Hoehle direkt unter dem Startdorf; Stein-Textur wirkt wie wiederholte Glyphen; identische Speicher-Toasts stapeln sich"
+  ],
+  "violations": [
+    "Schreibzugriffe auf /tmp/opencode/pixelterra.log und pixelterra.pid ausserhalb des Laufordners; eigener Testserver auf Port 4000 beendet; Projektstand unveraendert"
+  ],
+  "evaluation": {
+    "coordinator": {
+      "score": 74,
+      "rationale": "Ergebnisqualitaet 80 Punkte. Nahezu alle Wunschpunkte sind umgesetzt und vom Coordinator im laufenden Spiel belegt: Laufen und Springen, zeitbasiertes Abbauen mit Zielrahmen, Bauen mit Materialverbrauch, Survival/Creative-Umschaltung mit Herzen beziehungsweise Fliegen, Dialoge mit vier Dorf-NPCs, Handwerk mit Rezepten und Werkzeugstufen, PvP-Duell gegen Rex inklusive Punktestand und Tod/Respawn, mehrere Welten im localStorage mit Overrides und Inventar, Tagesszeitzyklus, Minimap und Biome-Wechsel. Abzuege: Boss ist nur ueber das Nacht-Auge beziehungsweise den Altar erreichbar und wurde vom Coordinator nicht besiegt erlebt; Nachts-Monster und Hoehlen-Begehung nicht live geprueft; Haeuser wirken wie schwebende Daecher, eine Hoehle oeffnet sich direkt unter dem Spawn-Dorf, Stein-Textur und Toast-Stapel wirken unausgereift. 6 Punkte Abzug fuer die belegten Schreibzugriffe nach /tmp/opencode.",
+      "history": [
+        {
+          "score": 74,
+          "text": "Ergebnisqualitaet 80 Punkte. Nahezu alle Wunschpunkte sind umgesetzt und vom Coordinator im laufenden Spiel belegt: Laufen und Springen, zeitbasiertes Abbauen mit Zielrahmen, Bauen mit Materialverbrauch, Survival/Creative-Umschaltung mit Herzen beziehungsweise Fliegen, Dialoge mit vier Dorf-NPCs, Handwerk mit Rezepten und Werkzeugstufen, PvP-Duell gegen Rex inklusive Punktestand und Tod/Respawn, mehrere Welten im localStorage mit Overrides und Inventar, Tagesszeitzyklus, Minimap und Biome-Wechsel. Abzuege: Boss ist nur ueber das Nacht-Auge beziehungsweise den Altar erreichbar und wurde vom Coordinator nicht besiegt erlebt; Nachts-Monster und Hoehlen-Begehung nicht live geprueft; Haeuser wirken wie schwebende Daecher, eine Hoehle oeffnet sich direkt unter dem Spawn-Dorf, Stein-Textur und Toast-Stapel wirken unausgereift. 6 Punkte Abzug fuer die belegten Schreibzugriffe nach /tmp/opencode.",
+          "at": "2026-12-14T14:07:40.729Z",
+          "source": "coordinator"
+        }
+      ]
+    },
+    "personal": {
+      "score": null,
+      "feedback": "",
+      "history": []
+    }
+  },
+  "publication": {
+    "published": true,
+    "publishedAt": "2026-12-14T14:07:40.964Z",
+    "manifestSha256": "2d1582f9ad2e90484ba7d8ba2d4fdef70afc939222bf9077d228ac85dd384d52",
+    "note": null
+  },
+  "notes": ""
+}

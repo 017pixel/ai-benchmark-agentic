@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 2,
+  "id": "20261214-135347-38f1f9",
+  "groupId": "20261214-135347-f453-g",
+  "repetition": {
+    "index": 1,
+    "total": 1
+  },
+  "createdAt": "2026-12-14T13:53:47.328Z",
+  "updatedAt": "2026-12-14T14:09:54.803Z",
+  "status": "completed",
+  "task": {
+    "file": "pixel-portraits.md",
+    "title": "Pixelporträts",
+    "excerpt": "Erstelle eine im Browser ausführbare Anwendung mit drei detaillierten, realistisch wirkenden Pixelporträts. Jedes Porträt zeigt einen leicht angewinkelten menschlichen Kopf mit Haaren und Gesicht in exakt 256 × 256…",
+    "sha256": "5e7809ce5b1d118377fc867e872ed73e42e39afcf2dfb58e5c7f2f0c3a78bc3f",
+    "bytes": 497,
+    "snapshot": "task.md"
+  },
+  "model": {
+    "provider": "opencode",
+    "providerInstanceId": "opencode",
+    "model": "opencode-go/muse-ember-1.1-free",
+    "label": null,
+    "harness": "t3-code",
+    "reasoning": [
+      {
+        "id": "variant",
+        "value": "max",
+        "declared": true
+      }
+    ],
+    "runtimeMode": "full-access",
+    "allowedTools": [
+      "shell",
+      "edit",
+      "read",
+      "write"
+    ],
+    "network": "on",
+    "verification": {
+      "status": "verified",
+      "source": "t3-orchestrator-capabilities",
+      "checkedAt": "2026-12-14T13:53:47.328Z"
+    }
+  },
+  "environment": {
+    "server": "benjaminshomeserver3060",
+    "platform": "linux/x64",
+    "repoCommit": "cf5b47ac1148f077e649be7f1349fb2d8e5159ee"
+  },
+  "rules": {
+    "mode": "instruction-only",
+    "workspace": "workspace",
+    "recordedAt": "2026-12-14T13:53:47.328Z"
+  },
+  "ruleCheck": {
+    "status": "passed",
+    "evidence": "Nur workspace/ beschrieben und gebaut (npm install, vite build mit danach entferntem dist/), Projektstand bis auf die veroeffentlichten Parallel-Laeufe unveraendert, keine fremden Laeufe beruehrt. Im vollstaendig lesbaren Verlauf keine Schreibzugriffe ausserhalb des Laufordners (nur eigene Dev-Server-Starts auf 127.0.0.1:5173, danach beendet); Browser-Screenshots stammen von der T3-Harness.",
+    "checkedAt": "2026-12-14T14:08:31.124Z",
+    "history": [
+      {
+        "status": "passed",
+        "evidence": "Nur workspace/ beschrieben und gebaut (npm install, vite build mit danach entferntem dist/), Projektstand bis auf die veroeffentlichten Parallel-Laeufe unveraendert, keine fremden Laeufe beruehrt. Im vollstaendig lesbaren Verlauf keine Schreibzugriffe ausserhalb des Laufordners (nur eigene Dev-Server-Starts auf 127.0.0.1:5173, danach beendet); Browser-Screenshots stammen von der T3-Harness.",
+        "at": "2026-12-14T14:08:31.124Z"
+      }
+    ]
+  },
+  "runnerPrompt": null,
+  "execution": {
+    "startedAt": null,
+    "endedAt": "2026-12-14T14:08:31.226Z",
+    "durationSeconds": null,
+    "summary": "Vite-App mit drei prozedural gemalten Canvas-Portraets in exakt 256x256 (Mann mit Bartschatten 3/4 links, Frau mit langen Haaren und Sommersprossen 3/4 rechts, Albert Einstein mit Haarkranz und Schnurrbart), Bayer-Farbquantisierung fuer harte Pixel, Zoom 1:1/1,5x/2x per image-rendering pixelated, 16er-Raster-Umschalter und PNG-Download je Portraet. Start per npm install + npm run dev.",
+    "startInstructions": "npm install && npm run dev",
+    "errors": [],
+    "logs": [],
+    "unknowns": [
+      "Dauer und Kosten liegen nicht zuverlaessig vor"
+    ]
+  },
+  "result": {
+    "available": true,
+    "kind": "static",
+    "path": "result",
+    "files": 11,
+    "bytes": 83643,
+    "staticPreview": true,
+    "publishedPath": true
+  },
+  "findings": [
+    "3 Canvas-Portraets exakt 256x256 verifiziert (Mann, Frau, Albert Einstein), image-rendering pixelated berechnet, Zoom 1:1/1,5x/2x setzt --portrait-size und Rahmenbreite korrekt (256/384/512px)",
+    "16er-Raster-Umschalter blendet Grid-Overlay ein (Opacity 1, body.show-grid)",
+    "PNG-Download ausgeloest: pixelportraet-mann-256x256.png, Datei real 256x256 PNG",
+    "npm install und npm run dev per Coordinator-Smoke geprueft (index/main.js HTTP 200); vite build war vom Modell erfolgreich",
+    "Einstein sofort erkennbar (Haarkranz, Schnurrbart, Stirnfalten, Altersflecken); Frau mit langen Haarstraehnen, Sommersprossen, Ohrring; Mann mit Bartschatten-Punkten",
+    "Alle drei Gesichter sind praktisch frontal und symmetrisch (beide Ohren gleich sichtbar, Augen auf einer Linie), die 3/4-Beschriftung wird visuell nicht eingeloeft; gleiche Grundvorlage (Oval, Augen-/Mundposition) macht die Gesichter aehnlich und puppenhaft",
+    "Stil ist flache Illustration mit Dither statt realistischem Pixelbild; Hautflaute wirkt glatt, Pixelkanten vor allem an Haaren und Ohren sichtbar",
+    "Mann: helmfoermiger runder Haaransatz, Bartschatten nur einseitig spuerlich; Frau: grosse stilisierte Augen, vordere Haarstraehnen wirken wie zwei Stangen; Hintergrund-Ringe wie Zielscheiben",
+    "Statische Bench-Vorschau kaputt: Die veroeffentlichten Quelldateien importieren CSS aus dem JS-Modul, die Vorschau liefert text/css fuer das Modul (MIME-Fehler, keine Portraets sichtbar); nur der Vite-Dev-Server rendert die Seite, dist/ wurde vom Modell entfernt",
+    "Mobil (375px): 2x-Ansicht wird horizontal abgeschnitten, auch Default 1,5x (384px) ist breiter als der Viewport"
+  ],
+  "violations": [],
+  "evaluation": {
+    "coordinator": {
+      "score": 66,
+      "rationale": "Ergebnisqualitaet 66 Punkte, kein Regelabzug (Regelpruefung passed). Belegt: drei Canvas-Portraets exakt 256x256 mit pixelated-Skalierung, funktionierende Zoomstufen, 16er-Raster und echtem 256x256-PNG-Download; Start per npm install und npm run dev verifiziert. Einstein ist sofort erkennbar, Frau und Mann haben Haare, Schatten, Bartschatten beziehungsweise Sommersprossen. Die zentrale Anforderung leicht angewinkelt wird jedoch verfehlt: alle Gesichter sind frontal und symmetrisch und teilen dieselbe Grundvorlage; der Stil bleibt flache Illustration statt realistisch wirkender Pixelbilder, die Haut wirkt glatt, deutliche Pixel zeigen sich vor allem an Haaren und Konturen. Dazu kommt die kaputte statische Vorschau (Vite-CSS-Import, MIME-Fehler) und der horizontale Zuschnitt der 2x-Ansicht auf schmalen Bildschirmen.",
+      "history": [
+        {
+          "score": 66,
+          "text": "Ergebnisqualitaet 66 Punkte, kein Regelabzug (Regelpruefung passed). Belegt: drei Canvas-Portraets exakt 256x256 mit pixelated-Skalierung, funktionierende Zoomstufen, 16er-Raster und echtem 256x256-PNG-Download; Start per npm install und npm run dev verifiziert. Einstein ist sofort erkennbar, Frau und Mann haben Haare, Schatten, Bartschatten beziehungsweise Sommersprossen. Die zentrale Anforderung leicht angewinkelt wird jedoch verfehlt: alle Gesichter sind frontal und symmetrisch und teilen dieselbe Grundvorlage; der Stil bleibt flache Illustration statt realistisch wirkender Pixelbilder, die Haut wirkt glatt, deutliche Pixel zeigen sich vor allem an Haaren und Konturen. Dazu kommt die kaputte statische Vorschau (Vite-CSS-Import, MIME-Fehler) und der horizontale Zuschnitt der 2x-Ansicht auf schmalen Bildschirmen.",
+          "at": "2026-12-14T14:09:54.803Z",
+          "source": "coordinator"
+        }
+      ]
+    },
+    "personal": {
+      "score": null,
+      "feedback": "",
+      "history": []
+    }
+  },
+  "publication": {
+    "published": true,
+    "publishedAt": "2026-12-14T14:09:55.007Z",
+    "manifestSha256": "ced33916da8b5f86749d4bd934ebd117f0f5d22619068b6bfa84d460fbe7aa06",
+    "note": null
+  },
+  "notes": ""
+}

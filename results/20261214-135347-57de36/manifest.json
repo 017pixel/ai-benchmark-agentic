@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261214-135347-57de36",
+  "generatedAt": "2026-12-14T14:04:41.773Z",
+  "files": [
+    {
+      "path": "AUFGABE.md",
+      "bytes": 1197,
+      "sha256": "ccabe2f97a38514a768f8b08822ab620cee40c0f195ec1baf8a07f68d0ba2d3a"
+    },
+    {
+      "path": "index.html",
+      "bytes": 19144,
+      "sha256": "ff7c33985767063025e6992532c5c5dac05b6d3adf771ee700a48456adefdc0c"
+    },
+    {
+      "path": "main.js",
+      "bytes": 18367,
+      "sha256": "641eb787765289eff9e2afd2d5dc53faff9c902d5e76c5804fb5f5461b106bf3"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 193,
+      "sha256": "71cb4341715da005135db54a0ad4cf109b984e1b7e1e8b0d90c875166b5ce2fc"
+    },
+    {
+      "path": "package.json",
+      "bytes": 311,
+      "sha256": "22e1b9b0a5f4246e77c29ffb72f61bb44ce09e98e6934176bfd276238ab6f55b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2580,
+      "sha256": "065be11f1e60d9e3247df677e1e9f6e2d16331bb60e536d889142379a61dab0d"
+    },
+    {
+      "path": "REGELN.md",
+      "bytes": 682,
+      "sha256": "3ebc55218325012d8a2ebed01ff929d1c4bc44b66250601a348f71ebf0cbd334"
+    },
+    {
+      "path": "scripts/audit-colors.mjs",
+      "bytes": 3032,
+      "sha256": "c3e3cebd35394ba12d9f327a4a505f6efa68cae5bf60fffce5b9282151f87109"
+    },
+    {
+      "path": "server.mjs",
+      "bytes": 1486,
+      "sha256": "7da7d17bfbe28829c652aabb7fbcf4b74a0208d132f0a04e41d9e0cd378b738a"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 27781,
+      "sha256": "facf82f1d1f463d41710461a6479a8ccfdf0554d412c11fd488371f6585d4fe4"
+    }
+  ],
+  "bytes": 74773
+}
