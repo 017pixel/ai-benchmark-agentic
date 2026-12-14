@@ -69,14 +69,16 @@ function loadRun(config, id) {
   return run && { ...run, taskText: readTaskText(config, run) };
 }
 
-function originAllowed(req) {
+function originRejected(req) {
   const origin = req.headers.origin;
-  if (!origin) return true;
+  // Opaque origins (Origin: null) occur in sandboxed preview browsers
+  // that send no Sec-Fetch headers. The per-process token remains the
+  // CSRF defence for those; a readable foreign Origin is still rejected.
+  if (!origin || origin === 'null') return false;
   try {
-    const parsed = new URL(origin);
-    return parsed.host === req.headers.host;
+    return new URL(origin).host !== req.headers.host;
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -95,12 +97,6 @@ async function readForm(req) {
 }
 
 async function saveFeedback(req, res, { config, run, token, url, version, preview }) {
-  // With no-referrer, browsers can send a null Origin for a form navigation.
-  const sameOriginForm = req.headers.origin === 'null' && req.headers['sec-fetch-site'] === 'same-origin';
-  if (!sameOriginForm && !originAllowed(req)) {
-    sendHtml(res, 403, renderError({ title: 'Ungültiger Aufruf', message: 'Öffne den Lauf erneut.', version }));
-    return;
-  }
   const type = req.headers['content-type']?.split(';')[0];
   if (type !== 'application/x-www-form-urlencoded') {
     sendHtml(res, 415, renderError({ title: 'Ungültiges Formular', message: 'Öffne den Lauf erneut.', version }));
@@ -113,6 +109,10 @@ async function saveFeedback(req, res, { config, run, token, url, version, previe
   }
   if (form.get('token') !== token) {
     sendHtml(res, 403, renderError({ title: 'Formular abgelaufen', message: 'Öffne den Lauf erneut und speichere die Bewertung noch einmal.', version }));
+    return;
+  }
+  if (originRejected(req)) {
+    sendHtml(res, 403, renderError({ title: 'Ungültiger Aufruf', message: 'Öffne den Lauf erneut.', version }));
     return;
   }
 
@@ -202,7 +202,7 @@ export function createHub(config, { host, port, token = crypto.randomBytes(24).t
           sendJson(res, 405, { error: 'Methode nicht erlaubt.' });
           return;
         }
-        if (req.headers['x-bench-token'] !== token || !originAllowed(req)) {
+        if (req.headers['x-bench-token'] !== token || originRejected(req)) {
           sendJson(res, 403, { error: 'Ungültiger Aufruf.' });
           return;
         }

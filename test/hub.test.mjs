@@ -139,11 +139,13 @@ test('Persönliche Bewertung prüft Token, Herkunft, Werte und Textlänge', asyn
   const fields = { token: hub.token, score: '50', feedback: 'Text' };
   assert.equal((await postFeedback(run.id, { ...fields, token: '' })).status, 403);
   assert.equal((await postFeedback(run.id, fields, { Origin: 'https://other.invalid' })).status, 403);
-  assert.equal((await postFeedback(run.id, fields, { Origin: 'null', 'Sec-Fetch-Site': 'cross-site' })).status, 403);
+  // Opaque Origin (Origin: null) ohne Sec-Fetch-Header, wie in der
+  // abgeschotteten T3-Vorschau: gültiges Token genügt, kein 403.
+  assert.equal((await postFeedback(run.id, fields, { Origin: 'null' })).status, 303);
   assert.equal((await postFeedback(run.id, { ...fields, score: '50.5' })).status, 422);
   assert.equal((await postFeedback(run.id, { ...fields, feedback: '  ' })).status, 422);
   assert.equal((await postFeedback(run.id, { ...fields, feedback: 'x'.repeat(33_000) })).status, 413);
-  assert.equal(readAvailableRun(config, run.id).evaluation.personal.score, 51);
+  assert.equal(readAvailableRun(config, run.id).evaluation.personal.score, 50);
 });
 
 test('CSRF-Schutz blockiert Vorschau-Aufrufe ohne Token', async () => {
