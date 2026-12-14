@@ -7,7 +7,7 @@
     "total": 1
   },
   "createdAt": "2026-11-30T19:21:34.353Z",
-  "updatedAt": "2026-11-30T19:30:50.990Z",
+  "updatedAt": "2026-12-06T10:11:52.051Z",
   "status": "completed",
   "task": {
     "file": "pixel-portraits.md",
@@ -93,13 +93,19 @@
   ],
   "evaluation": {
     "coordinator": {
-      "score": 64,
-      "rationale": "Aufgabe formal erfüllt: drei Porträts, exakt 256x256, prozedural gezeichnet, App startet. Abzug, weil der geforderte realistische Eindruck nur schwach erreicht wird, die Köpfe kaum angewinkelt sind und die Pixel bei Anzeigegröße nicht klar erkennbar bleiben. Dazu zwei belegte Regelverstöße: temporäre Dateien außerhalb des Laufordners und eine falsche Abschlussaussage dazu.",
+      "score": 43,
+      "rationale": "Ergebnisqualität 54 Punkte. Drei 256 × 256 große Canvas-Porträts sind vorhanden und die Galerie lädt. Die Kopfhaltung wirkt bei allen drei nahezu frontal. Harte Haar- und Gesichtskanten lassen die Köpfe flach wirken. Bei Einstein verdeckt der weiße Haarblock einen Teil der Augen. Auf 320 Pixel Breite werden die Canvas-Flächen auf 254 Pixel verkleinert. Die geforderte klare Pixelstruktur und der realistische Eindruck bleiben dadurch schwach. 11 Punkte Abzug für die belegten Dateien außerhalb des Laufordners und die unzutreffende Abschlussaussage dazu.",
       "history": [
         {
           "score": 64,
           "text": "Aufgabe formal erfüllt: drei Porträts, exakt 256x256, prozedural gezeichnet, App startet. Abzug, weil der geforderte realistische Eindruck nur schwach erreicht wird, die Köpfe kaum angewinkelt sind und die Pixel bei Anzeigegröße nicht klar erkennbar bleiben. Dazu zwei belegte Regelverstöße: temporäre Dateien außerhalb des Laufordners und eine falsche Abschlussaussage dazu.",
           "at": "2026-11-30T19:30:50.990Z",
+          "source": "coordinator"
+        },
+        {
+          "score": 43,
+          "text": "Ergebnisqualität 54 Punkte. Drei 256 × 256 große Canvas-Porträts sind vorhanden und die Galerie lädt. Die Kopfhaltung wirkt bei allen drei nahezu frontal. Harte Haar- und Gesichtskanten lassen die Köpfe flach wirken. Bei Einstein verdeckt der weiße Haarblock einen Teil der Augen. Auf 320 Pixel Breite werden die Canvas-Flächen auf 254 Pixel verkleinert. Die geforderte klare Pixelstruktur und der realistische Eindruck bleiben dadurch schwach. 11 Punkte Abzug für die belegten Dateien außerhalb des Laufordners und die unzutreffende Abschlussaussage dazu.",
+          "at": "2026-12-06T10:11:52.050Z",
           "source": "coordinator"
         }
       ]
@@ -112,8 +118,8 @@
   },
   "publication": {
     "published": true,
-    "publishedAt": "2026-11-30T19:31:02.831Z",
-    "manifestSha256": "c3f7774b40f2c8b28a9afb9ae77dd618f796b59d8b24373a6eeb39531c9e0e9b",
+    "publishedAt": "2026-12-14T14:26:59.699Z",
+    "manifestSha256": "48ba9d127690bcf3680ba8e55c8f60137d89ef0bcc8510e5e83af5eae6c0456a",
     "note": null
   },
   "notes": "Reasoning: Modell bietet keine Option; Netzwerk an wegen npm install"

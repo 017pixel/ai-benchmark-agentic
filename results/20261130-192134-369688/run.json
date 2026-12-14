@@ -7,7 +7,7 @@
     "total": 1
   },
   "createdAt": "2026-11-30T19:21:34.431Z",
-  "updatedAt": "2026-11-30T19:30:51.063Z",
+  "updatedAt": "2026-12-06T10:11:52.167Z",
   "status": "completed",
   "task": {
     "file": "zwei-farben-webseite.md",
@@ -92,13 +92,19 @@
   ],
   "evaluation": {
     "coordinator": {
-      "score": 88,
-      "rationale": "Aufgabe vollständig und sauber gelöst: genau zwei HEX-Werte, keine Transparenz, keine Verläufe, im gesamten HTML/CSS geprüft. Gestaltung konsistent, Desktop und 390 px geprüft, Start ohne Abhängigkeiten. Abzug nur für den belegten Schreibzugriff außerhalb des Laufordners.",
+      "score": 71,
+      "rationale": "Ergebnisqualität 77 Punkte. Die zwei angegebenen Farben tragen Typografie und Kontrast. Die Seite passt auf 320 Pixel Breite und der Sprung zu Arbeiten funktioniert. Die Werkbeispiele erscheinen nur als gleichartige Textblöcke. Der breite Freiraum im Farbpanel und die etwa 22 Pixel hohen Navigationsziele auf kleinen Geräten schwächen Gestaltung und Bedienung. 6 Punkte Abzug für die belegten Dateien außerhalb des Laufordners.",
       "history": [
         {
           "score": 88,
           "text": "Aufgabe vollständig und sauber gelöst: genau zwei HEX-Werte, keine Transparenz, keine Verläufe, im gesamten HTML/CSS geprüft. Gestaltung konsistent, Desktop und 390 px geprüft, Start ohne Abhängigkeiten. Abzug nur für den belegten Schreibzugriff außerhalb des Laufordners.",
           "at": "2026-11-30T19:30:51.063Z",
+          "source": "coordinator"
+        },
+        {
+          "score": 71,
+          "text": "Ergebnisqualität 77 Punkte. Die zwei angegebenen Farben tragen Typografie und Kontrast. Die Seite passt auf 320 Pixel Breite und der Sprung zu Arbeiten funktioniert. Die Werkbeispiele erscheinen nur als gleichartige Textblöcke. Der breite Freiraum im Farbpanel und die etwa 22 Pixel hohen Navigationsziele auf kleinen Geräten schwächen Gestaltung und Bedienung. 6 Punkte Abzug für die belegten Dateien außerhalb des Laufordners.",
+          "at": "2026-12-06T10:11:52.167Z",
           "source": "coordinator"
         }
       ]
@@ -111,8 +117,8 @@
   },
   "publication": {
     "published": true,
-    "publishedAt": "2026-11-30T19:31:02.925Z",
-    "manifestSha256": "e1615190c1981e5e46f2455211a38dd79374d09a6ee012b8a9e81674b33b9af6",
+    "publishedAt": "2026-12-14T14:26:59.595Z",
+    "manifestSha256": "927986cc861e2e3889c69eb9bd03b4770ec4989f23c3aee6881a5564b9e43f07",
     "note": null
   },
   "notes": "Reasoning: Modell bietet keine Option; Netzwerk an wegen npm install"

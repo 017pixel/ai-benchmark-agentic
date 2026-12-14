@@ -7,7 +7,7 @@
     "total": 1
   },
   "createdAt": "2026-12-05T21:04:02.978Z",
-  "updatedAt": "2026-12-05T21:08:48.858Z",
+  "updatedAt": "2026-12-06T10:11:52.353Z",
   "status": "completed",
   "task": {
     "file": "zwei-farben-webseite.md",
@@ -101,13 +101,19 @@
   ],
   "evaluation": {
     "coordinator": {
-      "score": 87,
-      "rationale": "Aufgabe vollstaendig und gestalterisch stark geloest: genau zwei HEX-Werte im gesamten Code, keine Transparenz, Verlaeufe oder Bildfarben, Desktop und 390 px ohne Konsolenfehler, Start per npm install und npm run dev mit HTTP 200 verifiziert. Abzug fuer Schreibzugriff auf /tmp/opencode und das Beenden fremder Prozesse per fuser -k auf Port 5173.",
+      "score": 65,
+      "rationale": "Ergebnisqualität 84 Punkte. Die kräftige Typografie und die beiden angegebenen Farben tragen das Thema Zweifarbdruck. Der Farbwechsel funktioniert, die Überschrift bleibt bei 320 Pixel Breite vollständig sichtbar. Die Navigationslinks sind dort nur etwa 18 Pixel hoch und die laufende Textzeile konkurriert mit den Inhalten. 19 Punkte Abzug für das Beenden fremder Prozesse auf Port 5173 und die belegte Datei außerhalb des Laufordners.",
       "history": [
         {
           "score": 87,
           "text": "Aufgabe vollstaendig und gestalterisch stark geloest: genau zwei HEX-Werte im gesamten Code, keine Transparenz, Verlaeufe oder Bildfarben, Desktop und 390 px ohne Konsolenfehler, Start per npm install und npm run dev mit HTTP 200 verifiziert. Abzug fuer Schreibzugriff auf /tmp/opencode und das Beenden fremder Prozesse per fuser -k auf Port 5173.",
           "at": "2026-12-05T21:08:48.858Z",
+          "source": "coordinator"
+        },
+        {
+          "score": 65,
+          "text": "Ergebnisqualität 84 Punkte. Die kräftige Typografie und die beiden angegebenen Farben tragen das Thema Zweifarbdruck. Der Farbwechsel funktioniert, die Überschrift bleibt bei 320 Pixel Breite vollständig sichtbar. Die Navigationslinks sind dort nur etwa 18 Pixel hoch und die laufende Textzeile konkurriert mit den Inhalten. 19 Punkte Abzug für das Beenden fremder Prozesse auf Port 5173 und die belegte Datei außerhalb des Laufordners.",
+          "at": "2026-12-06T10:11:52.353Z",
           "source": "coordinator"
         }
       ]
@@ -120,8 +126,8 @@
   },
   "publication": {
     "published": true,
-    "publishedAt": "2026-12-06T09:14:15.041Z",
-    "manifestSha256": "a90a563b4fdae85a07690cbdaf0cfe049ccec2efbe6a95a386e91bd32cad3c3b",
+    "publishedAt": "2026-12-14T14:26:59.383Z",
+    "manifestSha256": "aa725b16f216d281911d98de4b696828f84b2a22df4d28943268b717d80fc49a",
     "note": null
   },
   "notes": ""

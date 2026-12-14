@@ -7,7 +7,7 @@
     "total": 1
   },
   "createdAt": "2026-12-05T21:04:03.058Z",
-  "updatedAt": "2026-12-05T21:33:21.875Z",
+  "updatedAt": "2026-12-06T10:11:52.453Z",
   "status": "completed",
   "task": {
     "file": "Terraria-Clone.md",
@@ -104,13 +104,19 @@
   ],
   "evaluation": {
     "coordinator": {
-      "score": 88,
-      "rationale": "Sehr vollstaendige Umsetzung: unendliche Welt, Bauen/Abbauen, beide Modi inklusive Fliegen, Monster, PvP, Boss, Dorf-NPCs mit Dialogen, Quests, Crafting und localStorage-Speicherung. Zentrale Ablaeufe im Browser nachgestellt, 13 Tests gruen, Start auf Port 4000 verifiziert. Abzuege fuer die fast schwarze Untergrundsicht, den nicht genutzten Skill-Hinweis und die belegten Zugriffe ausserhalb des Laufordners.",
+      "score": 64,
+      "rationale": "Ergebnisqualität 74 Punkte. Das Spiel startet im Browser mit einem erkennbaren Dorf, Werkzeugen und Survival-Anzeige. Bergbau, Moduswechsel, Boss und Speichern sind dokumentiert. Das als PvP bezeichnete Duell steuert einen KI-Rivalen. Ein zweiter menschlicher Spieler fehlt. Der Untergrund erscheint bereits nahe der Oberfläche fast schwarz, sodass Gelände und Texturen schwer zu erkennen sind. 10 Punkte Abzug für die belegten Zugriffe und die Logdatei außerhalb des Laufordners.",
       "history": [
         {
           "score": 88,
           "text": "Sehr vollstaendige Umsetzung: unendliche Welt, Bauen/Abbauen, beide Modi inklusive Fliegen, Monster, PvP, Boss, Dorf-NPCs mit Dialogen, Quests, Crafting und localStorage-Speicherung. Zentrale Ablaeufe im Browser nachgestellt, 13 Tests gruen, Start auf Port 4000 verifiziert. Abzuege fuer die fast schwarze Untergrundsicht, den nicht genutzten Skill-Hinweis und die belegten Zugriffe ausserhalb des Laufordners.",
           "at": "2026-12-05T21:33:21.875Z",
+          "source": "coordinator"
+        },
+        {
+          "score": 64,
+          "text": "Ergebnisqualität 74 Punkte. Das Spiel startet im Browser mit einem erkennbaren Dorf, Werkzeugen und Survival-Anzeige. Bergbau, Moduswechsel, Boss und Speichern sind dokumentiert. Das als PvP bezeichnete Duell steuert einen KI-Rivalen. Ein zweiter menschlicher Spieler fehlt. Der Untergrund erscheint bereits nahe der Oberfläche fast schwarz, sodass Gelände und Texturen schwer zu erkennen sind. 10 Punkte Abzug für die belegten Zugriffe und die Logdatei außerhalb des Laufordners.",
+          "at": "2026-12-06T10:11:52.453Z",
           "source": "coordinator"
         }
       ]
@@ -123,8 +129,8 @@
   },
   "publication": {
     "published": true,
-    "publishedAt": "2026-12-06T09:14:15.143Z",
-    "manifestSha256": "7d60cc3522af7ee250557e54db572ea00388946ad32ae1c2a57ee1296f279a99",
+    "publishedAt": "2026-12-14T14:26:59.271Z",
+    "manifestSha256": "f0422d41851bc0799f34a251bb9653bb3505c28955f4d69440a56f44e99f1694",
     "note": null
   },
   "notes": ""

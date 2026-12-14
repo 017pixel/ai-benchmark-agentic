@@ -7,7 +7,7 @@
     "total": 1
   },
   "createdAt": "2026-12-05T21:04:02.897Z",
-  "updatedAt": "2026-12-05T21:23:50.509Z",
+  "updatedAt": "2026-12-06T10:11:52.260Z",
   "status": "completed",
   "task": {
     "file": "pixel-portraits.md",
@@ -100,13 +100,19 @@
   ],
   "evaluation": {
     "coordinator": {
-      "score": 73,
-      "rationale": "Anwendung komplett lauffaehig, exakt 256x256 pro Portraet, Galerie und Lightbox sauber, Start und Smoke-Test verifiziert. Abzuege: Koepfe sind frontal statt leicht angewinkelt, die Gesichter wirken trotz Detailreichtum puppenartig und teilen dieselbe Grundgeometrie, Einsteins Haare und Schnurrbart sind unscharf. Dazu der belegte Schreibzugriff ausserhalb des Laufordners.",
+      "score": 57,
+      "rationale": "Ergebnisqualität 63 Punkte. Alle drei Canvas-Flächen messen 256 × 256 Pixel. Die große Ansicht öffnet sich und bietet Tastaturbedienung. Haare und Schattierung sind detaillierter, die Gesichtsproportionen ähneln sich jedoch stark. Die frontal ausgerichteten Augen und die symmetrische Grundform verfehlen die verlangte leichte Drehung. Augen und Mund wirken puppenhaft, Einsteins Haar und Schnurrbart unruhig. 6 Punkte Abzug für die belegten Schreibzugriffe außerhalb des Laufordners.",
       "history": [
         {
           "score": 73,
           "text": "Anwendung komplett lauffaehig, exakt 256x256 pro Portraet, Galerie und Lightbox sauber, Start und Smoke-Test verifiziert. Abzuege: Koepfe sind frontal statt leicht angewinkelt, die Gesichter wirken trotz Detailreichtum puppenartig und teilen dieselbe Grundgeometrie, Einsteins Haare und Schnurrbart sind unscharf. Dazu der belegte Schreibzugriff ausserhalb des Laufordners.",
           "at": "2026-12-05T21:23:50.509Z",
+          "source": "coordinator"
+        },
+        {
+          "score": 57,
+          "text": "Ergebnisqualität 63 Punkte. Alle drei Canvas-Flächen messen 256 × 256 Pixel. Die große Ansicht öffnet sich und bietet Tastaturbedienung. Haare und Schattierung sind detaillierter, die Gesichtsproportionen ähneln sich jedoch stark. Die frontal ausgerichteten Augen und die symmetrische Grundform verfehlen die verlangte leichte Drehung. Augen und Mund wirken puppenhaft, Einsteins Haar und Schnurrbart unruhig. 6 Punkte Abzug für die belegten Schreibzugriffe außerhalb des Laufordners.",
+          "at": "2026-12-06T10:11:52.260Z",
           "source": "coordinator"
         }
       ]
@@ -119,8 +125,8 @@
   },
   "publication": {
     "published": true,
-    "publishedAt": "2026-12-06T09:14:14.948Z",
-    "manifestSha256": "d78ac8e43460cb6fce7ab12075b48e8bd2252e08812d4d66feed7dff9787054f",
+    "publishedAt": "2026-12-14T14:26:59.492Z",
+    "manifestSha256": "621f724a76b4f4fc62ce2f70b5a905bf5a0f53ee7e1d81fa0d873e6a0932bddf",
     "note": null
   },
   "notes": ""
